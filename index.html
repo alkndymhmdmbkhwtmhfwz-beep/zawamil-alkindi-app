@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#faf8f5" />
+  <meta name="theme-color" content="#16421d" />
   <title>زوامل أبي أسامة سليمان الكندي</title>
   <style>
     :root {
-      --bg: #faf8f5;
+      --bg: #eceeed;
       --surface: #ffffff;
-      --surface-2: #f2efe9;
-      --accent: #7f6d4c;
-      --accent-sage: #5f736a;
-      --accent-soft: rgba(127, 109, 76, 0.11);
-      --text: #222629;
-      --muted: #6c7278;
+      --surface-2: #e3e6e4;
+      --green-dark: #16421d;
+      --green-mid: #23592b;
+      --green-soft: rgba(22, 66, 29, 0.11);
+      --text: #1f2421;
+      --muted: #656d68;
       --danger: #c94a4a;
-      --border: rgba(34, 38, 41, 0.08);
-      --player-h: 126px;
+      --border: rgba(22, 66, 29, 0.14);
+      --player-h: 112px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -25,161 +25,269 @@
     html, body {
       margin: 0;
       padding: 0;
-      background:
-        radial-gradient(circle at top, rgba(95, 115, 106, 0.08), transparent 48%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       overflow-x: hidden;
-      padding-bottom: calc(var(--player-h) + 28px);
+      padding-bottom: calc(var(--player-h) + 22px);
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      background: rgba(250, 248, 245, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, var(--green-dark), var(--green-mid));
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(22, 66, 29, 0.22);
     }
 
-    .brand-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #8f7c59, #697971);
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
+      font-size: 18px;
       font-weight: 800;
-      font-size: 19px;
+      cursor: pointer;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
-    .title-wrap { flex: 1; min-width: 0; }
-    .title-wrap h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
-    .title-wrap small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
-    .title-wrap .credit {
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-block;
-      margin-top: 4px;
-      text-decoration: none;
-      border-bottom: 1px dashed rgba(127, 109, 76, 0.55);
-      padding-bottom: 1px;
-    }
+    .topbar-title { flex: 1; min-width: 0; }
+    .topbar-title h1 { margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff; }
+    .topbar-title small { font-size: 11px; color: rgba(255, 255, 255, 0.85); }
 
     .count-pill {
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(127, 109, 76, 0.22);
-      color: var(--accent);
-      font-size: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 700;
       flex-shrink: 0;
     }
 
-    .controls {
-      max-width: 820px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-      display: grid;
-      gap: 10px;
+    .search-bar {
+      display: none;
+      padding: 10px 14px;
+      background: var(--green-dark);
     }
-
+    .search-bar.open { display: block; }
     .search-input {
       width: 100%;
-      padding: 12px 15px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
       color: var(--text);
       font-size: 14px;
       outline: none;
     }
 
-    .tabs {
+    .tabs-wrap {
+      max-width: 820px;
+      margin: 12px auto 0;
+      padding: 0 12px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
       scrollbar-width: none;
     }
-    .tabs::-webkit-scrollbar { display: none; }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
 
     .tab {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
     }
     .tab.active {
-      background: linear-gradient(145deg, #8b7857, #687870);
+      background: linear-gradient(145deg, var(--green-dark), var(--green-mid));
       color: #ffffff;
-      border-color: transparent;
+      border-color: var(--green-dark);
     }
 
     .list {
       max-width: 820px;
-      margin: 14px auto 0;
-      padding: 0 14px;
+      margin: 12px auto 0;
+      padding: 0 12px;
       display: grid;
-      gap: 10px;
+      gap: 9px;
     }
 
     .card {
       background: var(--surface);
+      border-radius: 14px;
+      padding: 13px 14px;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
-    .card.playing { border-color: rgba(95, 115, 106, 0.55); background: #f7f9f8; }
+    .card.playing { border-color: var(--green-dark); background: #f2f7f3; box-shadow: 0 2px 10px rgba(22, 66, 29, 0.12); }
 
-    .meta { flex: 1; min-width: 190px; }
-    .meta h3 { margin: 0 0 5px; font-size: 15px; line-height: 1.5; font-weight: 700; }
-    .meta p { margin: 0; color: var(--muted); font-size: 12px; }
+    .meta { flex: 1; min-width: 0; }
+    .meta h3 { margin: 0 0 4px; font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--green-dark); }
+    .meta p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
-    .actions { display: flex; gap: 8px; align-items: center; }
-
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 9px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
     }
     .btn.primary {
-      background: linear-gradient(145deg, #8b7857, #687870);
-      border-color: transparent;
+      background: linear-gradient(145deg, var(--green-dark), var(--green-mid));
       color: #ffffff;
-      min-width: 86px;
+      border-color: var(--green-dark);
+      min-width: 72px;
     }
     .btn.fav.active {
-      background: var(--accent-soft);
-      border-color: rgba(127, 109, 76, 0.45);
-      color: var(--accent);
+      background: var(--green-soft);
+      border-color: var(--green-dark);
+      color: var(--green-dark);
     }
 
+    /* القائمة الجانبية */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 35, 19, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(84vw, 340px);
+      z-index: 50;
+      background: var(--surface);
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      overflow-y: auto;
+      box-shadow: -8px 0 28px rgba(15, 35, 19, 0.25);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      background: linear-gradient(160deg, var(--green-dark), var(--green-mid));
+      color: #ffffff;
+      padding: 18px 16px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .drawer-close {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .drawer-avatar {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .drawer-header h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .drawer-header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .drawer-version { margin-top: 8px; font-size: 11px; opacity: 0.8; }
+
+    .drawer-menu { padding: 8px 0; }
+    .menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+    }
+    .menu-item:active { background: var(--surface-2); }
+    .menu-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* نافذة معلومات */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 35, 19, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px;
+      border-top: 4px solid var(--green-dark);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 { margin: 0 0 8px; color: var(--green-dark); font-size: 16px; }
+    .modal p { margin: 0 0 14px; font-size: 13px; line-height: 1.7; color: var(--text); }
+
+    /* المشغل السفلي */
     .player {
       position: fixed;
       left: 0;
@@ -187,79 +295,108 @@
       bottom: 0;
       min-height: var(--player-h);
       z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(95, 115, 106, 0.22);
-      padding: 10px 14px 12px;
+      background: #ffffff;
+      border-top: 2px solid var(--green-dark);
+      padding: 9px 14px 11px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
+      box-shadow: 0 -4px 16px rgba(22, 66, 29, 0.12);
     }
 
     .player-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .player-info { min-width: 0; flex: 1; }
-    .player-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-status {
-      font-size: 11px;
-      color: var(--accent-sage);
-      font-weight: 700;
-      margin-top: 2px;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      line-height: 1.35;
-    }
+    .player-title { font-size: 13.5px; font-weight: 800; color: var(--green-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-status { font-size: 11px; color: var(--green-mid); font-weight: 700; margin-top: 1px; }
     .player-status.err { color: var(--danger); }
 
-    .player-controls { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .player-controls { display: flex; gap: 6px; align-items: center; }
     .mini-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 7px 10px;
-      border-radius: 10px;
-      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
     }
-    .mini-btn.active {
-      border-color: rgba(95, 115, 106, 0.55);
-      color: var(--accent-sage);
-      background: rgba(95, 115, 106, 0.12);
-    }
+    .mini-btn.active { background: var(--green-soft); border-color: var(--green-dark); color: var(--green-dark); }
 
     .seek-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .seek-row input[type="range"] { flex: 1; accent-color: var(--accent-sage); }
-    .player-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .seek-row input[type="range"] { flex: 1; accent-color: var(--green-dark); }
+    .player-bottom { display: flex; align-items: center; justify-content: space-between; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-badge">ك</div>
-    <div class="title-wrap">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
+    <div class="topbar-title">
       <h1>زوامل أبي أسامة سليمان الكندي</h1>
-      <small>مكتبة صوتية للزوامل والقصائد والمرثيات</small>
-      <a
-        class="credit"
-        href="https://wa.me/967776614023?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A3%D8%A8%D9%8A%20%D8%A7%D9%84%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D9%86%D8%AF%D9%8A%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D9%85%D9%84"
-        target="_blank"
-        rel="noopener noreferrer"
-      >إنتاج وتطوير أبي العمران الكندي</a>
+      <small>إنتاج وتطوير أبي العمران الكندي</small>
     </div>
+    <button class="icon-btn" id="searchToggleBtn" type="button" aria-label="بحث">🔍</button>
     <div class="count-pill" id="tracksCount">0 مقطع</div>
   </header>
 
-  <section class="controls">
-    <input class="search-input" id="searchInput" type="search" placeholder="البحث" />
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-tab="all">الكل</button>
-      <button class="tab" data-tab="zawamil">الزوامل</button>
-      <button class="tab" data-tab="qasaid">القصائد</button>
-      <button class="tab" data-tab="marathi">المرثيات</button>
-      <button class="tab" data-tab="favorites">المفضلة</button>
-    </div>
+  <div class="search-bar" id="searchBar">
+    <input class="search-input" id="searchInput" type="search" placeholder="ابحث عن زامل أو قصيدة أو مرثية..." />
+  </div>
+
+  <section class="tabs-wrap" id="tabs">
+    <button class="tab active" data-tab="all">الكل</button>
+    <button class="tab" data-tab="zawamil">الزوامل</button>
+    <button class="tab" data-tab="qasaid">القصائد</button>
+    <button class="tab" data-tab="marathi">المرثيات</button>
+    <button class="tab" data-tab="favorites">المفضلة</button>
   </section>
 
   <main class="list" id="tracksList"></main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="القائمة الجانبية">
+    <div class="drawer-header">
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">→</button>
+      <div class="drawer-avatar">ك</div>
+      <h2>ديوان الكندي الصوتي</h2>
+      <p>زوامل وقصائد ومرثيات أبي أسامة سليمان الكندي</p>
+      <div class="drawer-version">الإصدار 1.0 • إنتاج وتطوير أبي العمران الكندي</div>
+    </div>
+    <nav class="drawer-menu">
+      <button class="menu-item" type="button" onclick="openInfoModal('bio')">
+        <span>السيرة التعريفية بالشاعر</span>
+        <span class="menu-badge">📜</span>
+      </button>
+      <a class="menu-item" href="https://wa.me/967776614023" target="_blank" rel="noopener noreferrer">
+        <span>تواصل مع المصمم (أبو العمران)</span>
+        <span class="menu-badge">💬</span>
+      </a>
+      <a class="menu-item" href="tel:772973701">
+        <span>طلب الزوامل (772973701)</span>
+        <span class="menu-badge">📞</span>
+      </a>
+      <button class="menu-item" type="button" onclick="selectTabFromDrawer('favorites')">
+        <span>المفضلة</span>
+        <span class="menu-badge">★</span>
+      </button>
+      <button class="menu-item" type="button" onclick="openInfoModal('about')">
+        <span>عن التطبيق</span>
+        <span class="menu-badge">ℹ</span>
+      </button>
+      <button class="menu-item" type="button" onclick="shareApp()">
+        <span>مشاركة التطبيق</span>
+        <span class="menu-badge">↗</span>
+      </button>
+    </nav>
+  </aside>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <button class="btn primary" id="modalCloseBtn" type="button">إغلاق</button>
+    </div>
+  </div>
 
   <footer class="player">
     <div class="player-top">
@@ -429,6 +566,7 @@
     const audio = document.getElementById('audio');
     const tracksList = document.getElementById('tracksList');
     const tracksCount = document.getElementById('tracksCount');
+    const searchBar = document.getElementById('searchBar');
     const searchInput = document.getElementById('searchInput');
     const tabsEl = document.getElementById('tabs');
     const playerTitle = document.getElementById('playerTitle');
@@ -439,6 +577,9 @@
     const durationTimeEl = document.getElementById('durationTime');
     const loopBtn = document.getElementById('loopBtn');
     const speedBtn = document.getElementById('speedBtn');
+    const drawer = document.getElementById('drawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const modalBackdrop = document.getElementById('modalBackdrop');
 
     let currentTab = 'all';
     let currentIndex = -1;
@@ -447,6 +588,52 @@
     let isSeeking = false;
     let userPaused = false;
     let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+    const toggleDrawer = (open) => {
+      drawer.classList.toggle('open', open);
+      drawerBackdrop.classList.toggle('open', open);
+    };
+
+    document.getElementById('menuBtn').addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('drawerClose').addEventListener('click', () => toggleDrawer(false));
+    drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
+
+    document.getElementById('searchToggleBtn').addEventListener('click', () => {
+      searchBar.classList.toggle('open');
+      if (searchBar.classList.contains('open')) searchInput.focus();
+    });
+
+    window.selectTabFromDrawer = (tab) => {
+      currentTab = tab;
+      tabsEl.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      renderList();
+      toggleDrawer(false);
+    };
+
+    window.openInfoModal = (type) => {
+      toggleDrawer(false);
+      const titleEl = document.getElementById('modalTitle');
+      const bodyEl = document.getElementById('modalBody');
+      if (type === 'bio') {
+        titleEl.textContent = 'السيرة التعريفية بالشاعر';
+        bodyEl.textContent = 'الشاعر أبو أسامة سليمان الكندي الوصابي: يشتهر بنظم الزوامل اليمنية والقصائد الاجتماعية والمرثيات، ويشاركه في بعض الأعمال المنشد فؤاد الشاوش.';
+      } else {
+        titleEl.textContent = 'عن التطبيق';
+        bodyEl.textContent = 'مكتبة صوتية للزوامل والقصائد والمرثيات، إنتاج وتطوير أبي العمران الكندي. لطلب الزوامل: 772973701.';
+      }
+      modalBackdrop.classList.add('open');
+    };
+
+    document.getElementById('modalCloseBtn').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); });
+
+    window.shareApp = async () => {
+      toggleDrawer(false);
+      if (navigator.share) {
+        try { await navigator.share({ title: document.title, url: location.href }); return; } catch {}
+      }
+      openInfoModal('about');
+    };
 
     const formatTime = (sec) => {
       if (!Number.isFinite(sec) || sec < 0) return '00:00';
@@ -534,18 +721,11 @@
     window.playByIndex = async (idx) => {
       const track = TRACKS[idx];
       if (!track || !track.audioUrl) return;
-
       if (currentIndex === idx && audio.src) {
-        if (audio.paused) {
-          userPaused = false;
-          await startAudio();
-        } else {
-          userPaused = true;
-          audio.pause();
-        }
+        if (audio.paused) { userPaused = false; await startAudio(); }
+        else { userPaused = true; audio.pause(); }
         return;
       }
-
       userPaused = false;
       currentIndex = idx;
       playerTitle.textContent = track.title;
@@ -574,28 +754,12 @@
       if (!isSeeking) seekBar.value = audio.currentTime || 0;
       currentTimeEl.textContent = formatTime(audio.currentTime);
     });
-    audio.addEventListener('playing', () => {
-      setStatus('يعمل الآن');
-      togglePlayBtn.textContent = 'إيقاف';
-      renderList();
-    });
-    audio.addEventListener('pause', () => {
-      togglePlayBtn.textContent = 'تشغيل';
-      if (currentIndex !== -1 && userPaused) setStatus('متوقف مؤقتاً');
-      renderList();
-    });
+    audio.addEventListener('playing', () => { setStatus('يعمل الآن'); togglePlayBtn.textContent = 'إيقاف'; renderList(); });
+    audio.addEventListener('pause', () => { togglePlayBtn.textContent = 'تشغيل'; if (currentIndex !== -1 && userPaused) setStatus('متوقف مؤقتاً'); renderList(); });
     audio.addEventListener('ended', () => {
-      if (loopEnabled && currentIndex !== -1) {
-        audio.currentTime = 0;
-        startAudio();
-      } else if (TRACKS.length > 1) {
-        const next = (currentIndex + 1) % TRACKS.length;
-        playByIndex(next);
-      } else {
-        setStatus('انتهى المقطع');
-        togglePlayBtn.textContent = 'تشغيل';
-        renderList();
-      }
+      if (loopEnabled && currentIndex !== -1) { audio.currentTime = 0; startAudio(); }
+      else if (TRACKS.length > 1) playByIndex((currentIndex + 1) % TRACKS.length);
+      else { setStatus('انتهى المقطع'); togglePlayBtn.textContent = 'تشغيل'; renderList(); }
     });
     audio.addEventListener('error', () => {
       const code = audio.error ? audio.error.code : 0;
@@ -604,10 +768,7 @@
     });
 
     seekBar.addEventListener('pointerdown', () => { isSeeking = true; });
-    seekBar.addEventListener('pointerup', () => {
-      isSeeking = false;
-      audio.currentTime = Number(seekBar.value);
-    });
+    seekBar.addEventListener('pointerup', () => { isSeeking = false; audio.currentTime = Number(seekBar.value); });
     seekBar.addEventListener('change', () => { audio.currentTime = Number(seekBar.value); });
 
     togglePlayBtn.addEventListener('click', () => {
@@ -616,23 +777,13 @@
       else { userPaused = true; audio.pause(); }
     });
 
-    document.getElementById('rewindBtn').addEventListener('click', () => {
-      audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
-    });
+    document.getElementById('rewindBtn').addEventListener('click', () => { audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10); });
     document.getElementById('forwardBtn').addEventListener('click', () => {
       const maxD = Number.isFinite(audio.duration) ? audio.duration : (audio.currentTime || 0) + 10;
       audio.currentTime = Math.min(maxD, (audio.currentTime || 0) + 10);
     });
-    document.getElementById('prevBtn').addEventListener('click', () => {
-      if (!TRACKS.length) return;
-      const prev = currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1;
-      playByIndex(prev);
-    });
-    document.getElementById('nextBtn').addEventListener('click', () => {
-      if (!TRACKS.length) return;
-      const next = (currentIndex + 1) % TRACKS.length;
-      playByIndex(next);
-    });
+    document.getElementById('prevBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex(currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1); });
+    document.getElementById('nextBtn').addEventListener('click', () => { if (TRACKS.length) playByIndex((currentIndex + 1) % TRACKS.length); });
 
     loopBtn.addEventListener('click', () => {
       loopEnabled = !loopEnabled;
@@ -660,4 +811,3 @@
   </script>
 </body>
 </html>
-
