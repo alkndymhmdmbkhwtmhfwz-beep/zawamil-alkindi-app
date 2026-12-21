@@ -1,8 +1,5 @@
 name: Build APK
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,19 +8,23 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
-      - name: Prepare files
+          java-version: 17
+      - name: Build
         run: |
-          if [ -d app/app ]; then cp -r app/app/. app/; rm -rf app/app; fi
-          mkdir -p app/src/main/assets
-          cp index.html app/src/main/assets/
-          cp *.mp3 app/src/main/assets/ || true
-      - name: Build APK
-        run: gradle assembleDebug
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          npm install -g cordova
+          cordova create app com.sulaiman.alkindi "سليمان الكندي"
+          cp index.html app/www/
+          cp *.mp3 app/www/
+          pip3 install --quiet Pillow
+          python3 -c "from PIL import Image; im=Image.open('20261219_194928.jpg').convert('RGB'); im.save('app/icon.png'); im.resize((1080,1920)).save('app/splash.png')"
+          sed -i 's|</widget>|<icon src="icon.png" /><splash src="splash.png" /><preference name="SplashScreen" value="splash" /><preference name="AutoHideSplashScreen" value="true" /></widget>|' app/config.xml
+          cd app
+          cordova plugin add cordova-plugin-splashscreen
+          cordova platform add android
+          cordova build android --debug
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: zawamil-alkindi-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: SulaimanAlkindi-APK
+          path: SulaimanAlkindi.apk
