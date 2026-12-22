@@ -25,26 +25,28 @@ jobs:
           rm -rf app
           npx cordova create app com.sulaimankindi.app SulaimanAlkindi
           cp index.html app/www/index.html
-          cp /tmp/icon.jpg app/www/icon.jpg
-          sed -i 's|logoUrl:.*|logoUrl: "icon.jpg",|' app/www/index.html
-          python3 -c "from PIL import Image; im=Image.open('/tmp/icon.jpg').convert('RGB'); s=min(im.size); icon=im.crop(((im.width-s)//2,(im.height-s)//2,(im.width+s)//2,(im.height+s)//2)); icon.resize((512,512)).save('app/www/icon.png'); splash=Image.new('RGB',(1080,1920),(255,255,255)); splash.paste(icon.resize((720,720)),(180,600)); splash.save('app/www/splash.png')"
+          sed -i 's|logoUrl:.*|logoUrl: "icon.png",|' app/www/index.html
+          sed -i '/style.setProperty/d' app/www/index.html
+          python3 -c "from PIL import Image; im=Image.open('/tmp/icon.jpg').convert('RGB'); s=min(im.size); icon=im.crop(((im.width-s)//2,(im.height-s)//2,(im.width+s)//2,(im.height+s)//2)); icon.resize((512,512)).save('app/www/icon.png'); Image.new('RGB',(1080,1920),(19,32,51)).save('app/www/splash.png')"
           sed -i 's|<name>.*</name>|<name>سليمان الكندي</name>|' app/config.xml
-          sed -i 's|</widget>|<icon src="www/icon.png" /></widget>|' app/config.xml
+          sed -i 's|</widget>|<icon src="www/icon.png" /><splash src="www/splash.png" /><preference name="SplashScreen" value="screen" /><preference name="SplashScreenDelay" value="0" /><preference name="FadeSplashScreenDuration" value="0" /></widget>|' app/config.xml
           cd app
           npx cordova platform add android
           cd ..
           rm -rf app/platforms/android/app/src/main/res/mipmap-anydpi-v26
           python3 << 'PY'
           from PIL import Image
-          import glob
+          import glob, os
           icon = Image.open('app/www/icon.png')
           splash = Image.open('app/www/splash.png')
           sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
-          for f in glob.glob('app/platforms/android/app/src/main/res/mipmap-*/ic_launcher*.png'):
-              size = next((v for k,v in sizes.items() if k in f), 192)
-              icon.resize((size,size)).save(f)
-          for f in glob.glob('app/platforms/android/app/src/main/res/**/splash.png', recursive=True):
-              splash.resize(Image.open(f).size).save(f)
+          for f in glob.glob('app/platforms/android/app/src/main/res/**/*.png', recursive=True):
+              name = os.path.basename(f).lower()
+              if 'ic_launcher' in name:
+                  size = next((v for k,v in sizes.items() if k in f), 192)
+                  icon.resize((size,size)).save(f)
+              elif 'screen' in name or 'splash' in name or 'cdv' in name:
+                  splash.resize(Image.open(f).size).save(f)
           PY
           cd app
           npx cordova build android --debug
