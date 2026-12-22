@@ -18,13 +18,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: npm install -g cordova
+      - run: pip install pillow
       - name: Build APK
         run: |
           cp app/src/main/res/drawable/icon.jpg /tmp/icon.jpg
           rm -rf app
           npx cordova create app com.sulaimankindi.app SulaimanAlkindi
           cp index.html app/www/index.html
-          ffmpeg -y -i /tmp/icon.jpg -vf "crop='min(iw,ih)':'min(iw,ih)',scale=512:512" app/www/icon.png
+          python3 -c "from PIL import Image; im=Image.open('/tmp/icon.jpg').convert('RGB'); s=min(im.size); im.crop(((im.width-s)//2,(im.height-s)//2,(im.width+s)//2,(im.height+s)//2)).resize((512,512)).save('app/www/icon.png')"
           sed -i 's|<name>.*</name>|<name>سليمان الكندي</name>|' app/config.xml
           sed -i 's|</widget>|<icon src="www/icon.png" /></widget>|' app/config.xml
           cd app
