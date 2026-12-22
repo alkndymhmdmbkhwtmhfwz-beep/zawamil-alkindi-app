@@ -247,9 +247,14 @@
     .featured-tag { background: rgba(255,255,255,0.14); border: 1px solid rgba(201,162,77,0.55); color: #f7e5b4; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
     .featured-title { font-size: 1.15rem; font-weight: 800; margin: 6px 0 0; }
 
-    .dots { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 10px 0 14px; min-height: 18px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; border: none; padding: 0; cursor: pointer; }
-    .dot.active { width: 20px; border-radius: 999px; background: var(--gold); }
+    .dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 10px 0 14px; min-height: 22px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1;
+      border: none; padding: 0; cursor: pointer;
+      transition: width 0.28s ease, background-color 0.28s ease, border-radius 0.28s ease, transform 0.2s ease;
+    }
+    .dot:active { transform: scale(0.88); }
+    .dot.active { width: 22px; border-radius: 999px; background: var(--gold); }
 
     /* شبكة البطاقات */
     .grid-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
@@ -647,6 +652,13 @@
     let copyPlainText = "", currentIndex = -1, repeatMode = false, sheetTrack = null;
     let isDarkMode = localStorage.getItem(STORAGE_KEY_DARK) === "1";
 
+    // حالة سلايدر أحدث المواد
+    let featuredSlideCount = 0;
+    let featuredActiveIndex = 0;
+    let featuredAutoTimer = null;
+    let featuredResumeTimer = null;
+    let featuredScrollSyncTimer = null;
+
     const CAT_META = {
       all: { title: "كل المواد", icon: "🗂️", badge: "مكتبة" },
       favorites: { title: "المفضلة", icon: "♥", badge: "مفضلة" },
@@ -796,13 +808,61 @@
       dot.style.display = unread ? "grid" : "none";
     }
 
+    function updateDotsActive(index) {
+      document.querySelectorAll("#dots .dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === index);
+        dot.setAttribute("aria-selected", i === index ? "true" : "false");
+      });
+    }
+
+    function goToFeaturedSlide(index, smooth = true) {
+      const wrap = document.getElementById("featuredWrap");
+      if (!wrap || featuredSlideCount <= 0) return;
+      const safeIndex = ((index % featuredSlideCount) + featuredSlideCount) % featuredSlideCount;
+      featuredActiveIndex = safeIndex;
+      const cards = wrap.querySelectorAll(".featured-card");
+      const targetCard = cards[safeIndex];
+      if (targetCard) {
+        const left = targetCard.offsetLeft - (wrap.clientWidth - targetCard.clientWidth) / 2;
+        wrap.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+      }
+      updateDotsActive(safeIndex);
+    }
+
+    function stopFeaturedAutoSlide() {
+      if (featuredAutoTimer) {
+        clearInterval(featuredAutoTimer);
+        featuredAutoTimer = null;
+      }
+    }
+
+    function scheduleFeaturedResume(delayMs = 5000) {
+      if (featuredResumeTimer) clearTimeout(featuredResumeTimer);
+      featuredResumeTimer = setTimeout(() => {
+        if (currentView === "home" && !document.hidden) startFeaturedAutoSlide();
+      }, delayMs);
+    }
+
+    function startFeaturedAutoSlide() {
+      stopFeaturedAutoSlide();
+      if (featuredSlideCount <= 1 || currentView !== "home" || document.hidden) return;
+      featuredAutoTimer = setInterval(() => {
+        if (currentView !== "home" || document.hidden || featuredSlideCount <= 1) return;
+        goToFeaturedSlide(featuredActiveIndex + 1, true);
+      }, 5000);
+    }
+
     function renderFeatured() {
       const wrap = document.getElementById("featuredWrap");
       const dots = document.getElementById("dots");
       const latest = tracks.slice(0, 5);
+      featuredSlideCount = latest.length;
+      featuredActiveIndex = 0;
+
       if (!latest.length) {
         wrap.innerHTML = `<div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div>`;
         dots.innerHTML = "";
+        stopFeaturedAutoSlide();
         return;
       }
       wrap.innerHTML = latest.map(t => `
@@ -811,8 +871,57 @@
           <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
         </div>
       `).join("");
-      dots.innerHTML = latest.map((_, i) => `<button class="dot ${i === 0 ? "active" : ""}" type="button"></button>`).join("");
+
+      dots.innerHTML = latest.map((_, i) => `
+        <button class="dot ${i === 0 ? "active" : ""}" type="button" aria-label="البطاقة ${i + 1}" aria-selected="${i === 0 ? "true" : "false"}"></button>
+      `).join("");
+
+      dots.querySelectorAll(".dot").forEach((dot, i) => {
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToFeaturedSlide(i, true);
+          stopFeaturedAutoSlide();
+          scheduleFeaturedResume(5000);
+        });
+      });
+
+      wrap.scrollLeft = 0;
+      updateDotsActive(0);
+      startFeaturedAutoSlide();
     }
+
+    (function bindFeaturedInteractions() {
+      const wrap = document.getElementById("featuredWrap");
+      if (!wrap) return;
+      const pauseAndDelay = () => {
+        stopFeaturedAutoSlide();
+        scheduleFeaturedResume(5000);
+      };
+      wrap.addEventListener("pointerdown", pauseAndDelay, { passive: true });
+      wrap.addEventListener("touchstart", pauseAndDelay, { passive: true });
+      wrap.addEventListener("scroll", () => {
+        if (featuredScrollSyncTimer) clearTimeout(featuredScrollSyncTimer);
+        featuredScrollSyncTimer = setTimeout(() => {
+          const cards = wrap.querySelectorAll(".featured-card");
+          if (!cards.length) return;
+          const center = wrap.scrollLeft + wrap.clientWidth / 2;
+          let closestIdx = 0;
+          let minDist = Infinity;
+          cards.forEach((card, i) => {
+            const cardCenter = card.offsetLeft + card.clientWidth / 2;
+            const dist = Math.abs(cardCenter - center);
+            if (dist < minDist) { minDist = dist; closestIdx = i; }
+          });
+          featuredActiveIndex = closestIdx;
+          updateDotsActive(closestIdx);
+        }, 90);
+      }, { passive: true });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopFeaturedAutoSlide();
+        else if (currentView === "home") startFeaturedAutoSlide();
+      });
+    })();
 
     function renderNotifications() {
       const seen = getSet(STORAGE_KEY_SEEN);
@@ -843,6 +952,7 @@
     }
 
     function hideAllMainViews() {
+      stopFeaturedAutoSlide();
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("sectionView").classList.remove("open");
       document.getElementById("notifView").classList.remove("open");
