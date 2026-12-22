@@ -235,14 +235,35 @@
     .search-count-bar { font-size: 0.84rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
 
     /* سلايدر أحدث المقاطع */
-    .featured-wrap { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; scroll-behavior: smooth; }
-    .featured-wrap::-webkit-scrollbar { display: none; }
+    .featured-wrap {
+      overflow: hidden;
+      padding-bottom: 6px;
+      position: relative;
+      touch-action: pan-y;
+    }
+    .featured-track {
+      display: flex;
+      gap: 10px;
+      will-change: transform;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .featured-track.no-anim {
+      transition: none;
+    }
     .featured-card {
-      flex: 0 0 92%; scroll-snap-align: center;
+      flex: 0 0 92%;
+      width: 92%;
       background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid), var(--navy-light));
-      color: #fff; border-radius: 22px; padding: 16px 18px; min-height: 132px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; box-shadow: 0 8px 20px rgba(19,32,51,0.18);
+      color: #fff;
+      border-radius: 22px;
+      padding: 16px 18px;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(19,32,51,0.18);
+      user-select: none;
     }
     .featured-tag { background: rgba(255,255,255,0.14); border: 1px solid rgba(201,162,77,0.55); color: #f7e5b4; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
     .featured-title { font-size: 1.15rem; font-weight: 800; margin: 6px 0 0; }
@@ -657,7 +678,9 @@
     let featuredActiveIndex = 0;
     let featuredAutoTimer = null;
     let featuredResumeTimer = null;
-    let featuredScrollSyncTimer = null;
+    let featuredTouchStartX = 0;
+    let featuredTouchDeltaX = 0;
+    let featuredDragging = false;
 
     const CAT_META = {
       all: { title: "كل المواد", icon: "🗂️", badge: "مكتبة" },
@@ -815,17 +838,30 @@
       });
     }
 
-    function goToFeaturedSlide(index, smooth = true) {
+    function getFeaturedStepPx() {
       const wrap = document.getElementById("featuredWrap");
-      if (!wrap || featuredSlideCount <= 0) return;
+      const track = document.getElementById("featuredTrack");
+      if (!wrap || !track) return 0;
+      const card = track.querySelector(".featured-card");
+      if (!card) return wrap.clientWidth;
+      const gap = parseFloat(getComputedStyle(track).gap) || 10;
+      return card.getBoundingClientRect().width + gap;
+    }
+
+    function applyFeaturedTransform(index, animate = true) {
+      const track = document.getElementById("featuredTrack");
+      if (!track) return;
+      const step = getFeaturedStepPx();
+      const offset = index * step;
+      track.classList.toggle("no-anim", !animate);
+      track.style.transform = `translate3d(${offset}px, 0, 0)`;
+    }
+
+    function goToFeaturedSlide(index, smooth = true) {
+      if (featuredSlideCount <= 0) return;
       const safeIndex = ((index % featuredSlideCount) + featuredSlideCount) % featuredSlideCount;
       featuredActiveIndex = safeIndex;
-      const cards = wrap.querySelectorAll(".featured-card");
-      const targetCard = cards[safeIndex];
-      if (targetCard) {
-        const left = targetCard.offsetLeft - (wrap.clientWidth - targetCard.clientWidth) / 2;
-        wrap.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
-      }
+      applyFeaturedTransform(safeIndex, smooth);
       updateDotsActive(safeIndex);
     }
 
@@ -860,17 +896,22 @@
       featuredActiveIndex = 0;
 
       if (!latest.length) {
-        wrap.innerHTML = `<div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div>`;
+        wrap.innerHTML = `<div class="featured-track" id="featuredTrack"><div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div></div>`;
         dots.innerHTML = "";
         stopFeaturedAutoSlide();
         return;
       }
-      wrap.innerHTML = latest.map(t => `
-        <div class="featured-card" onclick="openSection('${t.category || "all"}', '${escJs(t.id || "")}')">
-          <div><span class="featured-tag">أحدث المواد</span></div>
-          <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
+
+      wrap.innerHTML = `
+        <div class="featured-track" id="featuredTrack">
+          ${latest.map(t => `
+            <div class="featured-card" onclick="openSection('${t.category || "all"}', '${escJs(t.id || "")}')">
+              <div><span class="featured-tag">أحدث المواد</span></div>
+              <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
+            </div>
+          `).join("")}
         </div>
-      `).join("");
+      `;
 
       dots.innerHTML = latest.map((_, i) => `
         <button class="dot ${i === 0 ? "active" : ""}" type="button" aria-label="البطاقة ${i + 1}" aria-selected="${i === 0 ? "true" : "false"}"></button>
@@ -885,7 +926,7 @@
         });
       });
 
-      wrap.scrollLeft = 0;
+      applyFeaturedTransform(0, false);
       updateDotsActive(0);
       startFeaturedAutoSlide();
     }
@@ -893,29 +934,47 @@
     (function bindFeaturedInteractions() {
       const wrap = document.getElementById("featuredWrap");
       if (!wrap) return;
-      const pauseAndDelay = () => {
+
+      wrap.addEventListener("touchstart", (e) => {
+        if (!e.touches.length || featuredSlideCount <= 1) return;
+        featuredDragging = true;
+        featuredTouchStartX = e.touches[0].clientX;
+        featuredTouchDeltaX = 0;
         stopFeaturedAutoSlide();
-        scheduleFeaturedResume(5000);
-      };
-      wrap.addEventListener("pointerdown", pauseAndDelay, { passive: true });
-      wrap.addEventListener("touchstart", pauseAndDelay, { passive: true });
-      wrap.addEventListener("scroll", () => {
-        if (featuredScrollSyncTimer) clearTimeout(featuredScrollSyncTimer);
-        featuredScrollSyncTimer = setTimeout(() => {
-          const cards = wrap.querySelectorAll(".featured-card");
-          if (!cards.length) return;
-          const center = wrap.scrollLeft + wrap.clientWidth / 2;
-          let closestIdx = 0;
-          let minDist = Infinity;
-          cards.forEach((card, i) => {
-            const cardCenter = card.offsetLeft + card.clientWidth / 2;
-            const dist = Math.abs(cardCenter - center);
-            if (dist < minDist) { minDist = dist; closestIdx = i; }
-          });
-          featuredActiveIndex = closestIdx;
-          updateDotsActive(closestIdx);
-        }, 90);
+        const track = document.getElementById("featuredTrack");
+        if (track) track.classList.add("no-anim");
       }, { passive: true });
+
+      wrap.addEventListener("touchmove", (e) => {
+        if (!featuredDragging || !e.touches.length) return;
+        featuredTouchDeltaX = e.touches[0].clientX - featuredTouchStartX;
+        const track = document.getElementById("featuredTrack");
+        const step = getFeaturedStepPx();
+        if (track && step > 0) {
+          const base = featuredActiveIndex * step;
+          track.style.transform = `translate3d(${base + featuredTouchDeltaX}px, 0, 0)`;
+        }
+      }, { passive: true });
+
+      wrap.addEventListener("touchend", () => {
+        if (!featuredDragging) return;
+        featuredDragging = false;
+        const threshold = 45;
+        if (featuredTouchDeltaX < -threshold) {
+          goToFeaturedSlide(featuredActiveIndex + 1, true);
+        } else if (featuredTouchDeltaX > threshold) {
+          goToFeaturedSlide(featuredActiveIndex - 1, true);
+        } else {
+          goToFeaturedSlide(featuredActiveIndex, true);
+        }
+        scheduleFeaturedResume(5000);
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        if (currentView === "home" && featuredSlideCount > 0) {
+          applyFeaturedTransform(featuredActiveIndex, false);
+        }
+      });
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) stopFeaturedAutoSlide();
