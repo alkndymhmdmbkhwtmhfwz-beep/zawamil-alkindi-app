@@ -106,9 +106,27 @@
       flex: 1; height: 44px; border-radius: 999px;
       background: var(--navy-mid); color: #fff;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; gap: 10px; overflow: hidden;
+      padding: 0 12px; gap: 8px; overflow: hidden;
       box-shadow: 0 3px 10px rgba(19,32,51,0.16);
     }
+
+    /* أشياء متحركة بجانب الاسم */
+    .ambient-sparkles {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      padding-inline: 2px;
+    }
+    .sparkle-item {
+      display: inline-block; font-size: 0.78rem; color: #f6df9d;
+      will-change: transform, opacity;
+      animation: sparkleFloat 2.4s ease-in-out infinite;
+    }
+    .sparkle-item:nth-child(2) { animation-delay: 0.45s; font-size: 0.7rem; }
+    .sparkle-item:nth-child(3) { animation-delay: 0.9s; font-size: 0.82rem; }
+    @keyframes sparkleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.9) rotate(0deg); opacity: 0.65; }
+      50% { transform: translate3d(0, -3px, 0) scale(1.2) rotate(18deg); opacity: 1; }
+    }
+
     .marquee-box {
       flex: 1; overflow: hidden; position: relative; white-space: nowrap;
       mask-image: linear-gradient(to left, transparent 0%, #000 10%, #000 90%, transparent 100%);
@@ -129,7 +147,7 @@
       100% { transform: translate3d(-105%, 0, 0); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .brand-name { animation: none; }
+      .brand-name, .sparkle-item, .dot, .logo-orbit, .side-float-icon { animation: none; }
     }
     .pill-search-btn {
       background: rgba(255,255,255,0.12); border: none; color: #fff;
@@ -151,7 +169,7 @@
     /* سلايدر أحدث المقاطع */
     .featured-wrap {
       display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
-      padding-bottom: 6px; scrollbar-width: none;
+      padding-bottom: 6px; scrollbar-width: none; scroll-behavior: smooth;
     }
     .featured-wrap::-webkit-scrollbar { display: none; }
     .featured-card {
@@ -168,9 +186,27 @@
     }
     .featured-title { font-size: 1.15rem; font-weight: 800; margin: 6px 0 4px; }
     .featured-sub { font-size: 0.84rem; opacity: 0.88; line-height: 1.45; }
-    .dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 14px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; }
-    .dot.active { width: 18px; border-radius: 999px; background: var(--gold); }
+
+    /* الحبوب الصغار المتحركة عند التقليب */
+    .dots {
+      display: flex; justify-content: center; align-items: center; gap: 6px;
+      margin: 10px 0 14px; min-height: 18px;
+      transform: translate3d(var(--dots-shift, 0px), 0, 0);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; border: none; padding: 0;
+      cursor: pointer;
+      transition: width 0.28s ease, background 0.28s ease, transform 0.28s ease;
+    }
+    .dot.active {
+      width: 20px; border-radius: 999px; background: var(--gold);
+      transform: translate3d(0, -2px, 0) scale(1.08);
+      box-shadow: 0 2px 8px rgba(201, 162, 77, 0.45);
+    }
+    .dots.swiping .dot {
+      transform: translate3d(0, -3px, 0) scale(1.15);
+    }
 
     /* شبكة البطاقات */
     .grid-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
@@ -332,14 +368,62 @@
     .drawer-header {
       background: linear-gradient(165deg, var(--navy-dark), var(--navy-mid));
       color: #fff; padding: 24px 16px 20px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .logo-stage {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px;
+      margin: 0 auto 12px;
+      min-height: 124px;
+    }
+    .logo-ring-wrap {
+      position: relative;
+      width: 118px; height: 118px;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .logo-orbit {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(246, 223, 157, 0.72);
+      pointer-events: none;
+      will-change: transform;
+      animation: orbitSpin 12s linear infinite;
+    }
+    .logo-orbit::before {
+      content: "✦";
+      position: absolute; top: -8px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem; color: #f6df9d;
     }
     .logo-ring {
-      width: 110px; height: 110px; margin: 0 auto 12px; border-radius: 50%; padding: 4px;
+      width: 110px; height: 110px; border-radius: 50%; padding: 4px;
       border: 3px solid var(--gold); background: var(--navy-dark); overflow: hidden;
-      display: grid; place-items: center;
+      display: grid; place-items: center; position: relative; z-index: 1;
     }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none; }
     .logo-fallback { color: #fff; font-weight: 800; font-size: 0.9rem; line-height: 1.35; }
+    .side-floats {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
+    .side-float-icon {
+      font-size: 0.95rem; color: #f6df9d;
+      will-change: transform, opacity;
+      animation: sideFloat 2.8s ease-in-out infinite;
+    }
+    .side-floats.right .side-float-icon:nth-child(2) { animation-delay: 0.6s; font-size: 0.78rem; }
+    .side-floats.left .side-float-icon:nth-child(1) { animation-delay: 0.35s; font-size: 0.82rem; }
+    .side-floats.left .side-float-icon:nth-child(2) { animation-delay: 1s; font-size: 1rem; }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes sideFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.6; }
+      50% { transform: translate3d(0, -5px, 0) scale(1.18); opacity: 1; }
+    }
     .drawer-list { padding: 12px; display: grid; gap: 8px; }
     .drawer-item {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
@@ -455,9 +539,16 @@
       🔔<span class="notif-dot" id="notifDot">0</span>
     </button>
     <div class="brand-pill">
+      <span class="ambient-sparkles" aria-hidden="true">
+        <span class="sparkle-item">✦</span>
+        <span class="sparkle-item">♪</span>
+      </span>
       <div class="marquee-box" aria-label="زوامل أبي أسامة سليمان الكندي">
         <span class="brand-name" id="topTitleText">زوامل أبي أسامة سليمان الكندي</span>
       </div>
+      <span class="ambient-sparkles" aria-hidden="true">
+        <span class="sparkle-item">✦</span>
+      </span>
       <button class="pill-search-btn" id="toggleSearchBtn" type="button" aria-label="بحث">🔍</button>
     </div>
     <button class="circle-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
@@ -467,6 +558,9 @@
   <header class="topbar" id="subTopbar" style="display:none;">
     <div class="circle-btn" id="subIcon" aria-hidden="true">🎙️</div>
     <div class="brand-pill">
+      <span class="ambient-sparkles" aria-hidden="true">
+        <span class="sparkle-item">✦</span>
+      </span>
       <div class="marquee-box">
         <span class="brand-name" id="subTitleBar">القسم</span>
       </div>
@@ -576,9 +670,22 @@
   <div class="backdrop" id="backdrop"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-header">
-      <div class="logo-ring">
-        <img id="logoImg" alt="شعار التطبيق" />
-        <div class="logo-fallback" id="logoFallback">أبو أسامة<br>الكندي</div>
+      <div class="logo-stage">
+        <div class="side-floats right" aria-hidden="true">
+          <span class="side-float-icon">✦</span>
+          <span class="side-float-icon">♪</span>
+        </div>
+        <div class="logo-ring-wrap">
+          <span class="logo-orbit" aria-hidden="true"></span>
+          <div class="logo-ring">
+            <img id="logoImg" alt="شعار التطبيق" />
+            <div class="logo-fallback" id="logoFallback">أبو أسامة<br>الكندي</div>
+          </div>
+        </div>
+        <div class="side-floats left" aria-hidden="true">
+          <span class="side-float-icon">♪</span>
+          <span class="side-float-icon">✦</span>
+        </div>
       </div>
       <h2 style="margin:0;font-size:1.12rem;" id="drawerTitle">زوامل أبي أسامة سليمان الكندي</h2>
       <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;" id="drawerSub">للزوامل والقصائد والمراثي</div>
@@ -789,6 +896,28 @@
       dot.style.display = unread ? "grid" : "none";
     }
 
+    let dotsSwipeTimer = null;
+
+    function syncDotsFromScroll() {
+      const wrap = document.getElementById("featuredWrap");
+      const dotsEl = document.getElementById("dots");
+      const dotNodes = [...dotsEl.querySelectorAll(".dot")];
+      const cards = [...wrap.querySelectorAll(".featured-card")];
+      if (!cards.length || !dotNodes.length) return;
+
+      const cardStep = cards[0].offsetWidth + 10;
+      const rawIndex = cardStep > 0 ? Math.abs(wrap.scrollLeft) / cardStep : 0;
+      const activeIdx = Math.max(0, Math.min(dotNodes.length - 1, Math.round(rawIndex)));
+
+      dotNodes.forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+
+      const frac = rawIndex - activeIdx;
+      dotsEl.style.setProperty("--dots-shift", `${(-frac * 12).toFixed(1)}px`);
+      dotsEl.classList.add("swiping");
+      clearTimeout(dotsSwipeTimer);
+      dotsSwipeTimer = setTimeout(() => dotsEl.classList.remove("swiping"), 260);
+    }
+
     function renderFeatured() {
       const wrap = document.getElementById("featuredWrap");
       const dots = document.getElementById("dots");
@@ -807,7 +936,19 @@
           </div>
         </div>
       `).join("");
-      dots.innerHTML = latest.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}"></span>`).join("");
+      dots.innerHTML = latest.map((_, i) => `<button class="dot ${i === 0 ? "active" : ""}" type="button" aria-label="بطاقة ${i + 1}"></button>`).join("");
+
+      dots.querySelectorAll(".dot").forEach((dotBtn, idx) => {
+        dotBtn.addEventListener("click", () => {
+          const cards = wrap.querySelectorAll(".featured-card");
+          if (!cards[idx]) return;
+          cards[idx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+      });
+
+      wrap.removeEventListener("scroll", syncDotsFromScroll);
+      wrap.addEventListener("scroll", syncDotsFromScroll, { passive: true });
+      syncDotsFromScroll();
     }
 
     function renderNotifications() {
@@ -1357,6 +1498,32 @@
         else if (act === "exit") openExitConfirmModal();
       });
     });
+
+    // دعم زر الرجوع في الجوال / المتصفح لإظهار نافذة تأكيد الخروج عند الوصول للرئيسية
+    (function setupBackExitGuard() {
+      try {
+        history.pushState({ guard: "app_home" }, "", location.href);
+      } catch {}
+
+      window.addEventListener("popstate", () => {
+        if (modal.classList.contains("open")) {
+          modal.classList.remove("open");
+          resetModalActions();
+        } else if (sheet.classList.contains("open")) {
+          closeSheet();
+        } else if (drawer.classList.contains("open")) {
+          toggleDrawer(false);
+        } else if (currentView !== "home") {
+          backToHome();
+        } else {
+          openExitConfirmModal();
+        }
+
+        try {
+          history.pushState({ guard: "app_home" }, "", location.href);
+        } catch {}
+      });
+    })();
 
     const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const escJs = s => String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
