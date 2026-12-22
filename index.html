@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-title" content="سليمان الكندي" />
+  <meta name="application-name" content="سليمان الكندي" />
   <title>زوامل أبي أسامة سليمان الكندي</title>
   <style>
     :root {
@@ -27,33 +29,37 @@
       padding-bottom: 195px;
     }
 
-    /* شاشة البداية (Splash Screen) */
+    /* شاشة البداية (خلفية التطبيق الكاملة + فقاعات + شعار) */
     .splash-screen {
       position: fixed; inset: 0; z-index: 120;
-      background: #f5f2eb;
+      background: #132033 var(--splash-bg, none) center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; overflow: hidden;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
+    .splash-screen::before {
+      content: ""; position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(circle at center, rgba(19, 32, 51, 0.35) 0%, rgba(19, 32, 51, 0.72) 100%);
+    }
     .splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-bubbles { display: none; position: absolute; inset: 0; pointer-events: none; }
+    .splash-bubbles { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
     .splash-screen.style-bubbles .splash-bubbles { display: block; }
     .splash-bubble {
       position: absolute; border-radius: 50%;
-      background: rgba(19, 32, 51, 0.055);
+      background: rgba(255, 255, 255, 0.08);
     }
     .splash-bubble.b1 { width: 150px; height: 150px; top: 14%; left: 10%; }
     .splash-bubble.b2 { width: 105px; height: 105px; top: 25%; right: 6%; }
     .splash-bubble.b3 { width: 115px; height: 115px; bottom: 26%; left: 13%; }
     .splash-bubble.b4 { width: 130px; height: 130px; bottom: 9%; right: 12%; }
-    .splash-bubble.b5 { width: 95px; height: 95px; bottom: 2%; left: 43%; background: rgba(201, 162, 77, 0.09); }
+    .splash-bubble.b5 { width: 95px; height: 95px; bottom: 2%; left: 43%; background: rgba(201, 162, 77, 0.16); }
 
     .splash-logo-card {
       position: relative; z-index: 2;
       width: min(62vw, 250px); aspect-ratio: 1 / 1;
-      border-radius: 34px; background: #f8f7f4;
-      border: 1px solid rgba(19, 32, 51, 0.08);
-      box-shadow: 0 14px 36px rgba(19, 32, 51, 0.08);
+      border-radius: 34px; background: rgba(248, 247, 244, 0.94);
+      border: 1px solid rgba(201, 162, 77, 0.45);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
       display: grid; place-items: center; overflow: hidden; padding: 14px;
     }
     .splash-logo-card img { width: 100%; height: 100%; object-fit: contain; border-radius: 24px; display: none; }
@@ -62,16 +68,17 @@
     .splash-toast {
       position: fixed; left: 20px; right: 20px; bottom: 78px; z-index: 125;
       max-width: 440px; margin: 0 auto;
-      background: #e5e4e2; color: #222;
+      background: rgba(229, 228, 226, 0.95); color: #222;
       border-radius: 24px; padding: 14px 18px;
       text-align: center; font-size: 0.94rem; font-weight: 600; line-height: 1.5;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
       display: none;
     }
     .splash-toast.show { display: block; }
     .splash-version {
       position: fixed; bottom: 26px; left: 0; right: 0; z-index: 122;
-      text-align: center; color: #6b7280; font-size: 0.96rem; font-weight: 600;
+      text-align: center; color: #f3f4f6; font-size: 0.96rem; font-weight: 600;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.55);
       display: none;
     }
     .splash-screen.style-bubbles .splash-version { display: block; }
@@ -104,22 +111,22 @@
     }
     .marquee-box {
       flex: 1; overflow: hidden; position: relative; white-space: nowrap;
-      mask-image: linear-gradient(to left, transparent 0%, #000 12%, #000 88%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to left, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 10%, #000 90%, transparent 100%);
     }
     .brand-name {
       display: inline-block; font-weight: 700; font-size: 0.92rem;
-      padding-inline: 18px;
+      padding-inline: 12px;
       will-change: transform;
-      animation: titleMarqueePingPong 10s ease-in-out infinite alternate;
+      animation: marqueeLoop 9s linear infinite;
     }
     .brand-pill:hover .brand-name,
     .brand-pill:active .brand-name {
       animation-play-state: paused;
     }
-    @keyframes titleMarqueePingPong {
-      0% { transform: translate3d(28%, 0, 0); }
-      100% { transform: translate3d(-28%, 0, 0); }
+    @keyframes marqueeLoop {
+      0% { transform: translate3d(105%, 0, 0); }
+      100% { transform: translate3d(-105%, 0, 0); }
     }
     @media (prefers-reduced-motion: reduce) {
       .brand-name { animation: none; }
@@ -418,13 +425,14 @@
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-btn {
       flex: 1; padding: 10px; border: none; border-radius: 12px;
-      background: var(--navy-mid); color: #fff; font-size: 0.9rem; cursor: pointer;
+      background: var(--navy-mid); color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer;
     }
     .modal-btn.secondary { background: #e2e8f0; color: var(--navy-dark); font-weight: 700; }
+    .modal-btn.danger-btn { background: var(--danger); color: #fff; }
   </style>
 </head>
 <body>
-  <!-- شاشة البداية (مثبتة على نمط الفقاعات ورقم الإصدار) -->
+  <!-- شاشة البداية (خلفية التطبيق الكاملة + فقاعات + شعار) -->
   <div class="splash-screen style-bubbles" id="splashScreen" aria-hidden="true">
     <div class="splash-bubbles">
       <span class="splash-bubble b1"></span>
@@ -593,7 +601,7 @@
     <div class="modal-box">
       <h3 id="modalTitle"></h3>
       <div id="modalBody"></div>
-      <div class="modal-actions">
+      <div class="modal-actions" id="modalActions">
         <button class="modal-btn secondary" id="modalCopy" type="button" style="display:none;">نسخ النص</button>
         <button class="modal-btn" id="modalClose" type="button">إغلاق</button>
       </div>
@@ -655,6 +663,8 @@
       document.getElementById("splashVersion").textContent = CONFIG.versionText;
 
       if (CONFIG.logoUrl) {
+        splash.style.setProperty("--splash-bg", `url("${CONFIG.logoUrl}")`);
+
         const drawerImg = document.getElementById("logoImg");
         drawerImg.src = CONFIG.logoUrl;
         drawerImg.onload = () => { drawerImg.style.display = "block"; document.getElementById("logoFallback").style.display = "none"; };
@@ -1267,21 +1277,68 @@
     backdrop.addEventListener("click", () => toggleDrawer(false));
 
     const modal = document.getElementById("modal");
+    const modalActions = document.getElementById("modalActions");
     const copyBtn = document.getElementById("modalCopy");
+    const closeBtn = document.getElementById("modalClose");
+    const defaultModalActionsHtml = modalActions.innerHTML;
+
+    function resetModalActions() {
+      modalActions.innerHTML = defaultModalActionsHtml;
+      const newCopyBtn = document.getElementById("modalCopy");
+      const newCloseBtn = document.getElementById("modalClose");
+      newCopyBtn.style.display = copyPlainText ? "block" : "none";
+      newCopyBtn.addEventListener("click", () => {
+        if (!copyPlainText) return;
+        navigator.clipboard?.writeText(copyPlainText).catch(() => {});
+        newCopyBtn.textContent = "تم النسخ ✓";
+        setTimeout(() => { newCopyBtn.textContent = "نسخ النص"; }, 1400);
+      });
+      newCloseBtn.addEventListener("click", () => modal.classList.remove("open"));
+    }
+
     const openModal = (title, html, plainCopy = "") => {
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalBody").innerHTML = html;
       copyPlainText = plainCopy;
-      copyBtn.style.display = plainCopy ? "block" : "none";
+      resetModalActions();
       modal.classList.add("open");
     };
+
+    function openExitConfirmModal() {
+      copyPlainText = "";
+      document.getElementById("modalTitle").textContent = "تأكيد الخروج";
+      document.getElementById("modalBody").innerHTML = "<p>هل أنت متأكد من الخروج من تطبيق أبي أسامة سليمان الكندي؟</p>";
+      modalActions.innerHTML = `
+        <button class="modal-btn secondary" id="exitCancelBtn" type="button">إلغاء</button>
+        <button class="modal-btn danger-btn" id="exitConfirmBtn" type="button">موافق</button>
+      `;
+      modal.classList.add("open");
+
+      document.getElementById("exitCancelBtn").addEventListener("click", () => {
+        modal.classList.remove("open");
+        resetModalActions();
+      });
+
+      document.getElementById("exitConfirmBtn").addEventListener("click", () => {
+        try { audio.pause(); } catch {}
+        try { window.AndroidExit?.performExit?.(); } catch {}
+        try { window.close(); } catch {}
+        document.getElementById("modalBody").innerHTML = "<p>تم تأكيد الخروج. إذا لم يُغلق التطبيق تلقائياً، يمكنك إغلاقه من زر الرجوع في هاتفك.</p>";
+        modalActions.innerHTML = `<button class="modal-btn" id="exitDoneBtn" type="button">حسناً</button>`;
+        document.getElementById("exitDoneBtn").addEventListener("click", () => {
+          modal.classList.remove("open");
+          resetModalActions();
+        });
+      });
+    }
+
     copyBtn.addEventListener("click", () => {
       if (!copyPlainText) return;
       navigator.clipboard?.writeText(copyPlainText).catch(() => {});
       copyBtn.textContent = "تم النسخ ✓";
       setTimeout(() => { copyBtn.textContent = "نسخ النص"; }, 1400);
     });
-    document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
+    closeBtn.addEventListener("click", () => modal.classList.remove("open"));
 
     document.getElementById("notifBtn").addEventListener("click", openNotificationsView);
 
@@ -1297,7 +1354,7 @@
         else if (act === "aboutDev") openModal("عن المطور", CONFIG.aboutDevHtml);
         else if (act === "share") openAppShareModal();
         else if (act === "settings") openSettingsModal();
-        else if (act === "exit") { try { window.close(); } catch {} openModal("خروج من التطبيق", "يمكنك إغلاق التطبيق من زر الرجوع في هاتفك."); }
+        else if (act === "exit") openExitConfirmModal();
       });
     });
 
@@ -1310,26 +1367,60 @@
     syncRemoteTracks(false);
     if (tracks.length) prefetchAllTracksOffline(tracks);
   </script>
-<script>
-// حفظ الصوتيات داخل التطبيق للتشغيل بدون نت
-function openAudioDB(){return new Promise((res,rej)=>{const r=indexedDB.open("zawamil_offline",1);r.onupgradeneeded=()=>r.result.createObjectStore("audio");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function idbGet(k){const db=await openAudioDB();return new Promise((res,rej)=>{const q=db.transaction("audio").objectStore("audio").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function idbPut(k,v){const db=await openAudioDB();return new Promise((res,rej)=>{const q=db.transaction("audio","readwrite").objectStore("audio").put(v,k);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
-saveTrackOffline=async function(track){
-  if(!track||!track.audioUrl)return false;
-  if(await idbGet(track.audioUrl)){const s=getSavedAudioIds();if(track.id)s.add(track.id);saveSavedAudioIds(s);return true}
-  const r=await fetch(track.audioUrl);if(!r.ok)throw new Error("fetch");
-  await idbPut(track.audioUrl,await r.blob());
-  const s=getSavedAudioIds();if(track.id)s.add(track.id);saveSavedAudioIds(s);
-  return true;
-};
-getOfflineAudioUrl=async function(track){
-  if(!track||!track.audioUrl)return null;
-  const blob=await idbGet(track.audioUrl);if(!blob)return null;
-  if(lastObjectAudioUrl)try{URL.revokeObjectURL(lastObjectAudioUrl)}catch(e){}
-  lastObjectAudioUrl=URL.createObjectURL(blob);return lastObjectAudioUrl;
-};
-setTimeout(()=>{if(typeof tracks!=="undefined"&&tracks.length)prefetchAllTracksOffline(tracks)},3000);
-</script>
+
+  <script>
+    // حفظ الصوتيات داخل التطبيق للتشغيل بدون نت (IndexedDB)
+    function openAudioDB() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open("zawamil_offline", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("audio");
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function idbGet(k) {
+      const db = await openAudioDB();
+      return new Promise((res, rej) => {
+        const q = db.transaction("audio").objectStore("audio").get(k);
+        q.onsuccess = () => res(q.result);
+        q.onerror = () => rej(q.error);
+      });
+    }
+    async function idbPut(k, v) {
+      const db = await openAudioDB();
+      return new Promise((res, rej) => {
+        const q = db.transaction("audio", "readwrite").objectStore("audio").put(v, k);
+        q.onsuccess = () => res();
+        q.onerror = () => rej(q.error);
+      });
+    }
+    saveTrackOffline = async function(track) {
+      if (!track || !track.audioUrl) return false;
+      if (await idbGet(track.audioUrl)) {
+        const s = getSavedAudioIds();
+        if (track.id) s.add(track.id);
+        saveSavedAudioIds(s);
+        return true;
+      }
+      const r = await fetch(track.audioUrl);
+      if (!r.ok) throw new Error("fetch");
+      await idbPut(track.audioUrl, await r.blob());
+      const s = getSavedAudioIds();
+      if (track.id) s.add(track.id);
+      saveSavedAudioIds(s);
+      return true;
+    };
+    getOfflineAudioUrl = async function(track) {
+      if (!track || !track.audioUrl) return null;
+      const blob = await idbGet(track.audioUrl);
+      if (!blob) return null;
+      if (lastObjectAudioUrl) try { URL.revokeObjectURL(lastObjectAudioUrl); } catch (e) {}
+      lastObjectAudioUrl = URL.createObjectURL(blob);
+      return lastObjectAudioUrl;
+    };
+    setTimeout(() => {
+      if (typeof tracks !== "undefined" && tracks.length) prefetchAllTracksOffline(tracks);
+    }, 3000);
+  </script>
 </body>
 </html>
