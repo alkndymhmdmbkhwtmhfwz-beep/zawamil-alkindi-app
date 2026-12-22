@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أبو أسامة سليمان الكندي</title>
+  <title>زوامل أبي أسامة سليمان الكندي</title>
   <style>
     :root {
       --navy-dark: #132033;
@@ -50,11 +50,36 @@
       flex: 1; height: 44px; border-radius: 999px;
       background: var(--navy-mid); color: #fff;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; gap: 8px; overflow: hidden;
+      padding: 0 14px; gap: 10px; overflow: hidden;
       box-shadow: 0 3px 10px rgba(19,32,51,0.16);
     }
-    .brand-name { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pill-search-btn { background: transparent; border: none; color: #fff; font-size: 1.05rem; cursor: pointer; padding: 0; }
+    .marquee-box {
+      flex: 1; overflow: hidden; position: relative; white-space: nowrap;
+      mask-image: linear-gradient(to left, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    .brand-name {
+      display: inline-block; font-weight: 700; font-size: 0.92rem;
+      padding-inline-end: 42px;
+      will-change: transform;
+      animation: titleMarquee 18s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+    }
+    .brand-pill:hover .brand-name,
+    .brand-pill:active .brand-name {
+      animation-play-state: paused;
+    }
+    @keyframes titleMarquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(50%, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .brand-name { animation: none; }
+    }
+    .pill-search-btn {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      width: 30px; height: 30px; border-radius: 50%;
+      font-size: 0.98rem; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
 
     .search-bar-wrap {
       display: none; padding: 0 12px 10px; background: var(--cream); position: sticky; top: 64px; z-index: 24;
@@ -276,6 +301,66 @@
     }
     .modal-box h3 { margin: 0 0 10px; color: var(--navy-dark); }
     .poem-text { white-space: pre-line; font-size: 1rem; color: var(--text); }
+    .share-choices { display: grid; gap: 10px; margin-top: 8px; }
+    .share-choice-btn {
+      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--cream); color: var(--navy-dark); font-size: 0.96rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+
+    /* الإعدادات (المظهر والتحديثات فقط) */
+    .settings-group-title {
+      font-size: 0.9rem; font-weight: 800; color: var(--muted);
+      margin: 12px 0 6px; padding-inline-start: 8px;
+      border-inline-start: 3px solid var(--gold);
+    }
+    .settings-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(19,32,51,0.05);
+    }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .settings-title { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+    .settings-sub { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .switch-btn {
+      width: 58px; height: 32px; border-radius: 999px; border: none;
+      background: #cbd5e1; position: relative; cursor: pointer; flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+    .switch-btn::after {
+      content: ""; position: absolute; top: 3px; right: 3px;
+      width: 26px; height: 26px; border-radius: 50%; background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.2s ease;
+    }
+    .switch-btn.on { background: var(--navy-mid); }
+    .switch-btn.on::after { transform: translateX(-26px); }
+    .check-update-btn {
+      width: 100%; margin-top: 12px; padding: 12px 14px; border: none;
+      border-radius: 14px; background: var(--navy-mid); color: #fff;
+      font-size: 0.94rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* الوضع الليلي */
+    body.dark-mode {
+      --cream: #0e1726;
+      --card: #162235;
+      --text: #f1f5f9;
+      --muted: #9fb0c7;
+      --border: #273852;
+    }
+    body.dark-mode .topbar,
+    body.dark-mode .search-bar-wrap,
+    body.dark-mode .drawer,
+    body.dark-mode .dock-player { background: var(--cream); }
+    body.dark-mode .modal-box,
+    body.dark-mode .action-sheet,
+    body.dark-mode .drawer-item,
+    body.dark-mode .sheet-btn,
+    body.dark-mode .share-choice-btn,
+    body.dark-mode .search-input { background: var(--card); color: var(--text); }
+
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-btn {
       flex: 1; padding: 10px; border: none; border-radius: 12px;
@@ -291,8 +376,10 @@
       🔔<span class="notif-dot" id="notifDot">0</span>
     </button>
     <div class="brand-pill">
+      <div class="marquee-box" aria-label="زوامل أبي أسامة سليمان الكندي">
+        <span class="brand-name" id="topTitleText">زوامل أبي أسامة سليمان الكندي</span>
+      </div>
       <button class="pill-search-btn" id="toggleSearchBtn" type="button" aria-label="بحث">🔍</button>
-      <span class="brand-name" id="topTitleText">أبو أسامة سليمان الكندي</span>
     </div>
     <button class="circle-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
   </header>
@@ -301,8 +388,10 @@
   <header class="topbar" id="subTopbar" style="display:none;">
     <div class="circle-btn" id="subIcon" aria-hidden="true">🎙️</div>
     <div class="brand-pill">
+      <div class="marquee-box">
+        <span class="brand-name" id="subTitleBar">القسم</span>
+      </div>
       <button class="pill-search-btn" id="toggleSearchBtn2" type="button" aria-label="بحث">🔍</button>
-      <span class="brand-name" id="subTitleBar">القسم</span>
     </div>
     <button class="circle-btn" id="backBtn" type="button" aria-label="رجوع">›</button>
   </header>
@@ -412,20 +501,17 @@
         <img id="logoImg" alt="شعار التطبيق" />
         <div class="logo-fallback" id="logoFallback">أبو أسامة<br>الكندي</div>
       </div>
-      <h2 style="margin:0;font-size:1.12rem;" id="drawerTitle">أبو أسامة سليمان الكندي</h2>
+      <h2 style="margin:0;font-size:1.12rem;" id="drawerTitle">زوامل أبي أسامة سليمان الكندي</h2>
       <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;" id="drawerSub">للزوامل والقصائد والمراثي</div>
     </div>
     <div class="drawer-list">
       <div class="drawer-item" data-action="bio"><span>نبذة تعريفية عن الشاعر</span><span>‹</span></div>
       <div class="drawer-item" data-action="accounts"><span>الحسابات الرسمية</span><span>‹</span></div>
-      <div class="drawer-item" data-action="activity"><span>سجل الأنشطة والوسوم</span><span>‹</span></div>
       <div class="drawer-item" data-action="notifications"><span>الإشعارات والتنبيهات</span><span>‹</span></div>
       <div class="drawer-item" data-action="contact"><span>تواصل معنا</span><span>‹</span></div>
       <div class="drawer-item" data-action="aboutApp"><span>عن التطبيق</span><span>‹</span></div>
       <div class="drawer-item" data-action="aboutDev"><span>عن المطور</span><span>‹</span></div>
       <div class="drawer-item" data-action="share"><span>مشاركة التطبيق</span><span>‹</span></div>
-      <div class="drawer-item" data-action="rate"><span>تقييم التطبيق</span><span>‹</span></div>
-      <div class="drawer-item" data-action="privacy"><span>سياسة الخصوصية</span><span>‹</span></div>
       <div class="drawer-item" data-action="settings"><span>الإعدادات</span><span>‹</span></div>
       <div class="drawer-item danger" data-action="exit"><span>خروج من التطبيق</span><span>‹</span></div>
     </div>
@@ -445,7 +531,7 @@
 
   <script>
     const CONFIG = {
-      appName: "أبو أسامة سليمان الكندي",
+      appName: "زوامل أبي أسامة سليمان الكندي",
       appSubtitle: "للزوامل والقصائد والمراثي",
       versionText: "الإصدار 1.0",
       logoUrl: "https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/logo.jpg",
@@ -459,14 +545,18 @@
       accountsHtml: 'القناة الرسمية على يوتيوب:<br><a href="https://youtube.com/@fghk4444?si=GDJdVtpSsPbNjUBf" target="_blank" rel="noopener">youtube.com/@fghk4444</a>',
       contactHtml: 'لطلب الزوامل والقصائد والتواصل:<br><b>772973701</b><br><a href="tel:772973701">اتصال مباشر</a>',
       aboutAppHtml: "مكتبة صوتية ونصية تدعم التحديث السحابي",
-      aboutDevHtml: "الكندي للدعاية والإعلان — أبو العمران الكندي",
-      shareUrl: "",
-      rateUrl: "",
-      privacyHtml: "حفظ محلي دون جمع بيانات شخصية"
+      aboutDevHtml: `
+        <p><b>أبو العُمـــــــران الكندي</b></p>
+        <p>مصمم خطب، محاضرات، مقتطفات، كتابة بحوث وتنسيقها، وإنشاء برامج.</p>
+        <p>للتواصل: <b>776614023</b><br><a href="tel:776614023">اتصال مباشر</a></p>
+      `,
+      shareUrl: ""
     };
 
     const STORAGE_KEY_TRACKS = "zawamil_remote_tracks_v1";
     const STORAGE_KEY_SEEN = "zawamil_seen_ids_v1";
+    const STORAGE_KEY_DARK = "zawamil_dark_mode_v1";
+
     const CAT_META = {
       all: { title: "كل المواد", icon: "🗂️", badge: "مكتبة" },
       zawamil: { title: "الزوامل", icon: "🎙️", badge: "زامل جديد" },
@@ -483,6 +573,13 @@
     }
 
     let tracks = [], currentView = "home", currentCat = null, notifCat = "all", searchQuery = "", copyPlainText = "", currentIndex = -1, repeatMode = false, sheetTrack = null;
+    let isDarkMode = localStorage.getItem(STORAGE_KEY_DARK) === "1";
+
+    function applyTheme() {
+      document.body.classList.toggle("dark-mode", isDarkMode);
+      localStorage.setItem(STORAGE_KEY_DARK, isDarkMode ? "1" : "0");
+    }
+    applyTheme();
 
     function getSeenIds() {
       try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_SEEN) || "[]")); }
@@ -531,7 +628,7 @@
           <div class="featured-top"><span class="featured-tag">أحدث المواد</span><span style="font-size:1.2rem;">‹</span></div>
           <div>
             <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
-            <div class="featured-sub">${esc(t.poet || "أبو أسامة سليمان الكندي")} ${t.vocalist ? "· " + esc(t.vocalist) : ""}</div>
+            <div class="featured-sub">${esc(t.poet || CONFIG.appName)} ${t.vocalist ? "· " + esc(t.vocalist) : ""}</div>
           </div>
         </div>
       `).join("");
@@ -734,6 +831,86 @@
       openModal(t.title || "نص شعري", `<div class="poem-text">${esc(text)}</div>`, text);
     });
 
+    // مشاركة التطبيق (واتساب / بلوتوث / نسخ الرابط)
+    function openAppShareModal() {
+      const targetUrl = CONFIG.shareUrl || (location.href.startsWith("http") ? location.href : CONFIG.remoteTracksUrl);
+      const shareMessage = `${CONFIG.appName} - ${CONFIG.appSubtitle}\n${targetUrl}`;
+      const waHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
+
+      openModal("مشاركة التطبيق", `
+        <div class="share-choices">
+          <a class="share-choice-btn" href="${esc(waHref)}" target="_blank" rel="noopener" style="text-decoration:none;">
+            <span>مشاركة عبر واتساب</span><span>💬</span>
+          </a>
+          <button class="share-choice-btn" type="button" onclick="shareViaSystemOrBluetooth('${escJs(shareMessage)}', '${escJs(targetUrl)}')">
+            <span>مشاركة عبر بلوتوث / أجهزة قريبة</span><span>📶</span>
+          </button>
+          <button class="share-choice-btn" type="button" onclick="copyShareLink('${escJs(shareMessage)}')">
+            <span>نسخ رابط التطبيق</span><span>📋</span>
+          </button>
+        </div>
+      `, shareMessage);
+    }
+
+    function shareViaSystemOrBluetooth(shareMessage, targetUrl) {
+      if (navigator.share) {
+        navigator.share({ title: CONFIG.appName, text: shareMessage, url: targetUrl }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(shareMessage).catch(() => {});
+        openModal("مشاركة عبر بلوتوث", "في المتصفح أو WebView افتح قائمة المشاركة لاختيار <b>Bluetooth</b>، أو تم نسخ الرابط للمشاركة السريعة.", shareMessage);
+      }
+    }
+
+    function copyShareLink(shareMessage) {
+      navigator.clipboard?.writeText(shareMessage).catch(() => {});
+      openModal("تم النسخ", "تم نسخ رابط التطبيق إلى الحافظة.", shareMessage);
+    }
+
+    // الإعدادات (القسم الأول: المظهر / القسم الثاني: التحديثات)
+    function openSettingsModal() {
+      const statusText = isDarkMode ? "مفعّل" : "غير مفعّل";
+      openModal("الإعدادات", `
+        <div class="settings-group-title">المظهر</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <button class="switch-btn ${isDarkMode ? "on" : ""}" id="darkSwitchBtn" type="button" aria-label="الوضع الليلي"></button>
+            <div style="flex:1;text-align:right;">
+              <div class="settings-title">الوضع الليلي</div>
+              <div class="settings-sub" id="darkStatusLabel">${statusText}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group-title">التحديثات</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div style="text-align:right;">
+              <div class="settings-title">تحديث التطبيق</div>
+              <div class="settings-sub" id="updateStatusText">${CONFIG.versionText} — جاهز للفحص</div>
+            </div>
+            <span style="font-size:1.3rem;">⬇️</span>
+          </div>
+          <button class="check-update-btn" id="checkUpdateBtn" type="button">التحقق من التحديث الآن</button>
+        </div>
+      `);
+
+      document.getElementById("darkSwitchBtn").addEventListener("click", (e) => {
+        isDarkMode = !isDarkMode;
+        applyTheme();
+        e.currentTarget.classList.toggle("on", isDarkMode);
+        document.getElementById("darkStatusLabel").textContent = isDarkMode ? "مفعّل" : "غير مفعّل";
+      });
+
+      document.getElementById("checkUpdateBtn").addEventListener("click", async () => {
+        const label = document.getElementById("updateStatusText");
+        label.textContent = "جاري التحقق من التحديثات...";
+        await syncRemoteTracks(false);
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY_TRACKS) || "{}");
+        const ver = cached.version ? `v${cached.version}` : CONFIG.versionText;
+        label.textContent = `أنت محدّث (${ver} · ${tracks.length} مادة)`;
+      });
+    }
+
     const audio = document.getElementById("mainAudio");
     const dock = document.getElementById("dockPlayer");
     const dockPlayBtn = document.getElementById("dockPlayBtn");
@@ -894,32 +1071,17 @@
       item.addEventListener("click", () => {
         const act = item.dataset.action;
         toggleDrawer(false);
-        const unread = tracks.filter(t => t.id && !getSeenIds().has(t.id)).length;
         if (act === "bio") openModal("نبذة تعريفية عن الشاعر", CONFIG.bioHtml);
         else if (act === "accounts") openModal("الحسابات الرسمية", CONFIG.accountsHtml);
-        else if (act === "activity") openModal("سجل الأنشطة والوسوم", `إجمالي المواد: <b>${tracks.length}</b><br>غير المقروءة: <b>${unread}</b>`);
         else if (act === "notifications") openNotificationsView();
         else if (act === "contact") openModal("تواصل معنا", CONFIG.contactHtml);
         else if (act === "aboutApp") openModal("عن التطبيق", CONFIG.aboutAppHtml);
         else if (act === "aboutDev") openModal("عن المطور", CONFIG.aboutDevHtml);
-        else if (act === "share") {
-          if (navigator.share) navigator.share({ title: CONFIG.appName, url: CONFIG.shareUrl || location.href }).catch(() => {});
-          else openModal("مشاركة التطبيق", CONFIG.shareUrl || "شارك ملف التطبيق مع من تحب.");
-        }
-        else if (act === "rate") openModal("تقييم التطبيق", CONFIG.rateUrl ? `<a href="${esc(CONFIG.rateUrl)}" target="_blank" rel="noopener">فتح صفحة التقييم</a>` : "سيتم إضافة رابط التحميل أو المتجر لاحقاً.");
-        else if (act === "privacy") openModal("سياسة الخصوصية", CONFIG.privacyHtml);
-        else if (act === "settings") openModal("الإعدادات", '<button onclick="clearSeen()" style="padding:8px 14px;border:none;border-radius:8px;background:#1f3554;color:#fff;cursor:pointer;">تعليم جميع المواد كمقروءة</button>');
+        else if (act === "share") openAppShareModal();
+        else if (act === "settings") openSettingsModal();
         else if (act === "exit") { try { window.close(); } catch {} openModal("خروج من التطبيق", "يمكنك إغلاق التطبيق من زر الرجوع في هاتفك."); }
       });
     });
-
-    function clearSeen() {
-      saveSeenIds(new Set(tracks.map(t => t.id).filter(Boolean)));
-      renderCounts();
-      if (currentView === "section") renderSectionList();
-      if (currentView === "notif") renderNotifications();
-      modal.classList.remove("open");
-    }
 
     const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const escJs = s => String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
