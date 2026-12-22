@@ -367,19 +367,19 @@
     .drawer.open { transform: translateX(0); }
     .drawer-header {
       background: linear-gradient(165deg, var(--navy-dark), var(--navy-mid));
-      color: #fff; padding: 14px 12px 14px; text-align: center;
-      position: relative; overflow: hidden; flex-shrink: 0;
+      color: #fff; padding: 18px 14px 16px; text-align: center;
+      position: relative; flex-shrink: 0; min-height: 176px;
     }
     .logo-stage {
       position: relative;
       display: flex; align-items: center; justify-content: center;
       gap: 10px;
-      margin: 0 auto 8px;
-      min-height: 98px;
+      margin: 0 auto 10px;
+      min-height: 104px;
     }
     .logo-ring-wrap {
       position: relative;
-      width: 96px; height: 96px;
+      width: 102px; height: 102px;
       display: grid; place-items: center;
       flex-shrink: 0;
     }
@@ -398,12 +398,12 @@
       font-size: 0.68rem; color: #f6df9d;
     }
     .logo-ring {
-      width: 88px; height: 88px; border-radius: 50%; padding: 3px;
+      width: 92px; height: 92px; border-radius: 50%; padding: 3px;
       border: 3px solid var(--gold); background: var(--navy-dark); overflow: hidden;
       display: grid; place-items: center; position: relative; z-index: 1;
     }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none; }
-    .logo-fallback { color: #fff; font-weight: 800; font-size: 0.82rem; line-height: 1.3; }
+    .logo-fallback { color: #fff; font-weight: 800; font-size: 0.84rem; line-height: 1.3; }
     .side-floats {
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       pointer-events: none;
@@ -424,13 +424,13 @@
       0%, 100% { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.6; }
       50% { transform: translate3d(0, -4px, 0) scale(1.16); opacity: 1; }
     }
-    .drawer-list { padding: 8px 12px; display: grid; gap: 6px; }
+    .drawer-list { padding: 10px 14px; display: grid; gap: 8px; }
     .drawer-item {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 12px; display: flex; justify-content: space-between; cursor: pointer; font-size: 0.88rem;
+      padding: 11px 14px; display: flex; justify-content: space-between; cursor: pointer; font-size: 0.96rem;
     }
     .drawer-item.danger { color: var(--danger); }
-    .drawer-version { margin-top: auto; padding: 10px 14px 14px; text-align: center; color: var(--muted); font-size: 0.82rem; }
+    .drawer-version { margin-top: auto; padding: 12px 14px 16px; text-align: center; color: var(--muted); font-size: 0.84rem; }
 
     /* نافذة منبثقة */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 80; display: none; place-items: center; padding: 16px; }
@@ -687,8 +687,8 @@
           <span class="side-float-icon">✦</span>
         </div>
       </div>
-      <h2 style="margin:0;font-size:1.02rem;" id="drawerTitle">زوامل أبي أسامة سليمان الكندي</h2>
-      <div style="font-size:0.8rem;opacity:0.9;margin-top:3px;" id="drawerSub">للزوامل والقصائد والمراثي</div>
+      <h2 style="margin:0;font-size:1.05rem;" id="drawerTitle">زوامل أبي أسامة سليمان الكندي</h2>
+      <div style="font-size:0.84rem;opacity:0.92;margin-top:4px;" id="drawerSub">للزوامل والقصائد والمراثي</div>
     </div>
     <div class="drawer-list">
       <div class="drawer-item" data-action="bio"><span>نبذة تعريفية عن الشاعر</span><span>‹</span></div>
@@ -881,6 +881,12 @@
       }
     }
 
+    function pushNavState(name) {
+      try {
+        history.pushState({ nav: name, t: Date.now() }, "", location.href);
+      } catch {}
+    }
+
     function renderCounts() {
       const c = cat => tracks.filter(t => matchesCategory(t, cat)).length;
       document.getElementById("countZawamil").textContent = `${c("zawamil")} مقطع`;
@@ -999,6 +1005,7 @@
     }
 
     function openNotificationsView() {
+      const wasNotHome = currentView !== "home";
       currentView = "notif";
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("sectionView").classList.remove("open");
@@ -1007,6 +1014,7 @@
       document.getElementById("subTopbar").style.display = "flex";
       document.getElementById("subIcon").textContent = "🔔";
       document.getElementById("subTitleBar").textContent = "الإشعارات والتنبيهات";
+      if (!wasNotHome) pushNavState("notif");
       renderNotifications();
     }
 
@@ -1049,6 +1057,7 @@
     }
 
     function openSection(cat, highlightId = null) {
+      const wasNotHome = currentView !== "home";
       currentView = "section";
       currentCat = cat;
       const meta = CAT_META[cat] || CAT_META.all;
@@ -1059,6 +1068,7 @@
       document.getElementById("subTopbar").style.display = "flex";
       document.getElementById("subIcon").textContent = meta.icon;
       document.getElementById("subTitleBar").textContent = meta.title;
+      if (!wasNotHome) pushNavState("section");
       renderSectionList();
       if (highlightId) {
         const idx = getFilteredList().findIndex(x => x.id === highlightId);
@@ -1091,6 +1101,7 @@
       sheetReadBtn.style.display = getItemText(t) ? "flex" : "none";
       sheet.classList.add("open");
       sheetBackdrop.classList.add("open");
+      pushNavState("sheet");
     }
     function closeSheet() {
       sheet.classList.remove("open");
@@ -1440,7 +1451,11 @@
 
     const drawer = document.getElementById("drawer");
     const backdrop = document.getElementById("backdrop");
-    const toggleDrawer = open => { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
+    const toggleDrawer = open => {
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+      if (open) pushNavState("drawer");
+    };
     document.getElementById("menuBtn").addEventListener("click", () => toggleDrawer(true));
     backdrop.addEventListener("click", () => toggleDrawer(false));
 
@@ -1470,6 +1485,7 @@
       copyPlainText = plainCopy;
       resetModalActions();
       modal.classList.add("open");
+      pushNavState("modal");
     };
 
     function openExitConfirmModal() {
@@ -1489,6 +1505,10 @@
 
       document.getElementById("exitConfirmBtn").addEventListener("click", () => {
         try { audio.pause(); } catch {}
+        try {
+          const t = tracks[currentIndex];
+          if (t) notifyNativePlayer(t, false, 0, 0);
+        } catch {}
         try { window.AndroidExit?.performExit?.(); } catch {}
         try { window.close(); } catch {}
         document.getElementById("modalBody").innerHTML = "<p>تم تأكيد الخروج. إذا لم يُغلق التطبيق تلقائياً، يمكنك إغلاقه من زر الرجوع في هاتفك.</p>";
@@ -1499,6 +1519,28 @@
         });
       });
     }
+
+    window.handleAndroidBackPress = function() {
+      if (modal.classList.contains("open")) {
+        modal.classList.remove("open");
+        resetModalActions();
+        return true;
+      }
+      if (sheet.classList.contains("open")) {
+        closeSheet();
+        return true;
+      }
+      if (drawer.classList.contains("open")) {
+        toggleDrawer(false);
+        return true;
+      }
+      if (currentView !== "home") {
+        backToHome();
+        return true;
+      }
+      openExitConfirmModal();
+      return true;
+    };
 
     copyBtn.addEventListener("click", () => {
       if (!copyPlainText) return;
@@ -1513,7 +1555,8 @@
     document.querySelectorAll(".drawer-item").forEach(item => {
       item.addEventListener("click", () => {
         const act = item.dataset.action;
-        toggleDrawer(false);
+        drawer.classList.remove("open");
+        backdrop.classList.remove("open");
         if (act === "bio") openModal("نبذة تعريفية عن الشاعر", CONFIG.bioHtml);
         else if (act === "accounts") openModal("الحسابات الرسمية", CONFIG.accountsHtml);
         else if (act === "notifications") openNotificationsView();
@@ -1529,25 +1572,14 @@
     // دعم زر الرجوع في الجوال / المتصفح لإظهار نافذة تأكيد الخروج عند الوصول للرئيسية
     (function setupBackExitGuard() {
       try {
-        history.pushState({ guard: "app_home" }, "", location.href);
+        history.replaceState({ nav: "home" }, "", location.href);
+        history.pushState({ nav: "guard" }, "", location.href);
       } catch {}
 
       window.addEventListener("popstate", () => {
-        if (modal.classList.contains("open")) {
-          modal.classList.remove("open");
-          resetModalActions();
-        } else if (sheet.classList.contains("open")) {
-          closeSheet();
-        } else if (drawer.classList.contains("open")) {
-          toggleDrawer(false);
-        } else if (currentView !== "home") {
-          backToHome();
-        } else {
-          openExitConfirmModal();
-        }
-
+        window.handleAndroidBackPress();
         try {
-          history.pushState({ guard: "app_home" }, "", location.href);
+          history.pushState({ nav: "guard" }, "", location.href);
         } catch {}
       });
     })();
