@@ -12,6 +12,7 @@
       --navy-mid: #1f3554;
       --navy-light: #2d4970;
       --gold: #c9a24d;
+      --gold-bright: #f6df9d;
       --cream: #f6f2eb;
       --card: #ffffff;
       --text: #152030;
@@ -22,9 +23,9 @@
       --fav: #e11d48;
       --app-bg-image: none;
       --bg-overlay: linear-gradient(180deg, rgba(246, 242, 235, 0.86) 0%, rgba(246, 242, 235, 0.94) 100%);
-      --bubble-color: rgba(255, 255, 255, 0.22);
-      --bubble-gold: rgba(246, 223, 157, 0.28);
-      --bubble-border: rgba(201, 162, 77, 0.26);
+      --gold-bubble-fill: radial-gradient(circle at 30% 28%, rgba(255, 248, 220, 0.72), rgba(201, 162, 77, 0.34) 58%, rgba(201, 162, 77, 0.08) 100%);
+      --gold-bubble-ring: rgba(201, 162, 77, 0.55);
+      --gold-bubble-glow: rgba(201, 162, 77, 0.25);
     }
     * { box-sizing: border-box; }
     body {
@@ -47,7 +48,7 @@
         var(--app-bg-image) center / cover no-repeat;
     }
 
-    /* فقاعات تظهر فوق الأقسام والبطاقات دون إعاقة اللمس */
+    /* فقاعات ذهبية صغيرة ومزخرفة فوق الأقسام */
     .app-bubbles {
       position: fixed;
       inset: 0;
@@ -58,22 +59,51 @@
     .app-bubble {
       position: absolute;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, var(--bubble-gold), var(--bubble-color) 70%, transparent 100%);
-      border: 1px solid var(--bubble-border);
-      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.22);
-      animation: appBubbleDrift 12s ease-in-out infinite;
+      background: var(--gold-bubble-fill);
+      border: 1px solid var(--gold-bubble-ring);
+      box-shadow:
+        0 0 12px var(--gold-bubble-glow),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+      animation: goldOrnamentDrift 10s ease-in-out infinite;
     }
-    .app-bubble.ab1 { width: 110px; height: 110px; top: 10%; right: -22px; animation-delay: 0s; }
-    .app-bubble.ab2 { width: 64px; height: 64px; top: 23%; left: 6%; animation-delay: -2.2s; }
-    .app-bubble.ab3 { width: 86px; height: 86px; top: 43%; right: 5%; animation-delay: -4.4s; }
-    .app-bubble.ab4 { width: 52px; height: 52px; top: 61%; left: 8%; animation-delay: -6.6s; }
-    .app-bubble.ab5 { width: 98px; height: 98px; bottom: 18%; right: 10%; animation-delay: -8.8s; }
-    .app-bubble.ab6 { width: 70px; height: 70px; bottom: 32%; left: 16%; animation-delay: -3.5s; }
-    .app-bubble.ab7 { width: 42px; height: 42px; top: 15%; left: 34%; animation-delay: -5.2s; }
-    .app-bubble.ab8 { width: 58px; height: 58px; top: 75%; right: 32%; animation-delay: -7.4s; }
-    @keyframes appBubbleDrift {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
-      50% { transform: translate3d(0, -16px, 0) scale(1.07); opacity: 0.95; }
+    .app-bubble::before {
+      content: "✦";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.52em;
+      color: var(--gold-bright);
+      text-shadow: 0 0 6px rgba(201, 162, 77, 0.65);
+      opacity: 0.85;
+    }
+    .app-bubble::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1px dashed rgba(246, 223, 157, 0.52);
+    }
+    .app-bubble.ab1 { width: 34px; height: 34px; top: 12%; right: 6%; animation-delay: 0s; }
+    .app-bubble.ab2 { width: 24px; height: 24px; top: 22%; left: 9%; animation-delay: -1.8s; }
+    .app-bubble.ab3 { width: 40px; height: 40px; top: 38%; right: 4%; animation-delay: -3.4s; }
+    .app-bubble.ab4 { width: 22px; height: 22px; top: 52%; left: 5%; animation-delay: -5.1s; }
+    .app-bubble.ab5 { width: 36px; height: 36px; top: 66%; right: 11%; animation-delay: -6.7s; }
+    .app-bubble.ab6 { width: 28px; height: 28px; bottom: 26%; left: 14%; animation-delay: -2.7s; }
+    .app-bubble.ab7 { width: 20px; height: 20px; top: 17%; left: 38%; animation-delay: -4.2s; }
+    .app-bubble.ab8 { width: 30px; height: 30px; top: 76%; left: 32%; animation-delay: -7.9s; }
+    .app-bubble.ab9 { width: 26px; height: 26px; top: 47%; left: 48%; animation-delay: -1.1s; }
+    .app-bubble.ab10 { width: 32px; height: 32px; bottom: 35%; right: 28%; animation-delay: -6.1s; }
+
+    @keyframes goldOrnamentDrift {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96);
+        opacity: 0.68;
+      }
+      50% {
+        transform: translate3d(0, -12px, 0) rotate(22deg) scale(1.08);
+        opacity: 0.98;
+      }
     }
 
     /* شاشة البداية */
@@ -267,7 +297,7 @@
     .search-empty-sub { max-width: 340px; margin: 0 auto; font-size: 0.94rem; color: var(--muted); line-height: 1.65; }
     .search-count-bar { font-size: 0.84rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
 
-    /* سلايدر أحدث المقاطع بسحب حي وتنسيق أنيق في RTL */
+    /* سلايدر أحدث المقاطع: انتقال من اليمين إلى اليسار */
     .featured-wrap {
       position: relative;
       width: 100%;
@@ -278,6 +308,7 @@
     }
     .featured-track {
       display: flex;
+      flex-direction: row-reverse;
       width: 100%;
       will-change: transform;
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -304,7 +335,7 @@
     .featured-tag { background: rgba(255,255,255,0.14); border: 1px solid rgba(201,162,77,0.55); color: #f7e5b4; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
     .featured-title { font-size: 1.15rem; font-weight: 800; margin: 8px 0 0; line-height: 1.45; }
 
-    .dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 10px 0 14px; min-height: 22px; position: relative; z-index: 20; }
+    .dots { display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; gap: 7px; margin: 10px 0 14px; min-height: 22px; position: relative; z-index: 20; }
     .dot {
       width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1;
       border: none; padding: 0; cursor: pointer;
@@ -458,9 +489,9 @@
     body.dark-mode {
       --cream: #0e1726; --card: #162235; --text: #f1f5f9; --muted: #9fb0c7; --border: #273852;
       --bg-overlay: linear-gradient(180deg, rgba(14, 23, 38, 0.84) 0%, rgba(14, 23, 38, 0.94) 100%);
-      --bubble-color: rgba(255, 255, 255, 0.08);
-      --bubble-gold: rgba(246, 223, 157, 0.16);
-      --bubble-border: rgba(246, 223, 157, 0.22);
+      --gold-bubble-fill: radial-gradient(circle at 30% 28%, rgba(255, 244, 198, 0.42), rgba(201, 162, 77, 0.24) 60%, rgba(201, 162, 77, 0.05) 100%);
+      --gold-bubble-ring: rgba(246, 223, 157, 0.48);
+      --gold-bubble-glow: rgba(201, 162, 77, 0.2);
     }
     body.dark-mode .topbar { background: rgba(14, 23, 38, 0.92); }
     body.dark-mode .drawer, body.dark-mode .dock-player { background: var(--cream); }
@@ -482,6 +513,8 @@
     <span class="app-bubble ab6"></span>
     <span class="app-bubble ab7"></span>
     <span class="app-bubble ab8"></span>
+    <span class="app-bubble ab9"></span>
+    <span class="app-bubble ab10"></span>
   </div>
 
   <div class="splash-screen style-bubbles" id="splashScreen" aria-hidden="true">
@@ -722,7 +755,6 @@
     let copyPlainText = "", currentIndex = -1, repeatMode = false, sheetTrack = null;
     let isDarkMode = localStorage.getItem(STORAGE_KEY_DARK) === "1";
 
-    // حالة سلايدر أحدث المواد
     let featuredSlides = [];
     let featuredActiveIndex = 0;
     let featuredAutoTimer = null;
@@ -906,7 +938,7 @@
       if (!track || !wrap) return;
       const width = wrap.clientWidth || 1;
       track.classList.toggle("dragging", !animate);
-      track.style.transform = `translate3d(${-index * width + extraPx}px, 0, 0)`;
+      track.style.transform = `translate3d(${index * width + extraPx}px, 0, 0)`;
     }
 
     function goToFeaturedSlide(index, animate = true) {
