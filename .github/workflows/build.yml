@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
       - run: npm install -g cordova
       - run: pip install pillow
-      - name: Build APK
+      - name: Build Release
         run: |
           cp app/src/main/res/drawable/icon.jpg /tmp/icon.jpg
           rm -rf app
@@ -27,6 +27,7 @@ jobs:
           cp index.html app/www/index.html
           sed -i 's|logoUrl:.*|logoUrl: "icon.png",|' app/www/index.html
           sed -i '/style.setProperty/d' app/www/index.html
+          sed -i 's|<img id="splashLogoImg"|<img src="icon.png" style="display:block" id="splashLogoImg"|; s|<img id="drawerLogoImg"|<img src="icon.png" style="display:block" id="drawerLogoImg"|; s|id="splashLogoFallback"|id="splashLogoFallback" style="display:none"|; s|id="drawerLogoFallback"|id="drawerLogoFallback" style="display:none"|' app/www/index.html
           python3 -c "from PIL import Image; im=Image.open('/tmp/icon.jpg').convert('RGB'); s=min(im.size); icon=im.crop(((im.width-s)//2,(im.height-s)//2,(im.width+s)//2,(im.height+s)//2)); icon.resize((512,512)).save('app/www/icon.png'); Image.new('RGB',(1080,1920),(19,32,51)).save('app/www/splash.png')"
           sed -i 's|<name>.*</name>|<name>سليمان الكندي</name>|' app/config.xml
           sed -i 's|</widget>|<icon src="www/icon.png" /><splash src="www/splash.png" /><preference name="SplashScreen" value="screen" /><preference name="SplashScreenDelay" value="0" /><preference name="FadeSplashScreenDuration" value="0" /></widget>|' app/config.xml
@@ -48,9 +49,12 @@ jobs:
               elif 'screen' in name or 'splash' in name or 'cdv' in name:
                   splash.resize(Image.open(f).size).save(f)
           PY
+          keytool -genkeypair -v -keystore release.keystore -alias sulaiman -keyalg RSA -keysize 2048 -validity 10000 -storepass Alkindi2026 -keypass Alkindi2026 -dname "CN=Sulaiman Alkindi, O=Alkindi, C=YE"
           cd app
-          npx cordova build android --debug
+          npx cordova build android --release -- --keystore=../release.keystore --storePassword=Alkindi2026 --alias=sulaiman --password=Alkindi2026 --packageType=apk
       - uses: actions/upload-artifact@v4
         with:
-          name: SulaimanAlkindi-APK
-          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          name: SulaimanAlkindi-Release
+          path: |
+            app/platforms/android/app/build/outputs/apk/release/app-release.apk
+            release.keystore
