@@ -1,23 +1,112 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.myapp">
+package com.alkindi.zawamil;
 
-    <application
-        android:label="سليمان الكندي"
-        android:icon="@drawable/icon"
-        android:roundIcon="@drawable/icon"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 
-        <activity
-            android:name=".MainActivity"
-            android:label="سليمان الكندي"
-            android:icon="@drawable/icon"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+public class MainActivity extends Activity {
+    private WebView webView;
+    private View splashOverlay;
+    private boolean pageFinished = false;
+    private boolean minTimePassed = false;
 
-    </application>
-</manifest>
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        int bgColor = Color.parseColor("#132033");
+        getWindow().getDecorView().setBackgroundColor(bgColor);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(bgColor);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(bgColor);
+        webView.setVisibility(View.INVISIBLE);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(Color.parseColor("#f6f2eb"));
+
+        ImageView logo = new ImageView(this);
+        int logoResId = getResources().getIdentifier("app_logo", "drawable", getPackageName());
+        if (logoResId != 0) {
+            logo.setImageResource(logoResId);
+        }
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+        int sizePx = (int) (180 * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(sizePx, sizePx);
+        logoParams.gravity = Gravity.CENTER;
+        overlay.addView(logo, logoParams);
+
+        splashOverlay = overlay;
+        root.addView(overlay, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        setContentView(root);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.setBackgroundColor(bgColor);
+                pageFinished = true;
+                tryRevealWebView();
+            }
+        });
+
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            minTimePassed = true;
+            tryRevealWebView();
+        }, 1600);
+
+        webView.loadUrl("https://alkndymhmdmbkhwtmhfwz-beep.github.io/zawamil-alkindi-app/");
+    }
+
+    private void tryRevealWebView() {
+        if (!pageFinished || !minTimePassed) return;
+        if (webView != null) webView.setVisibility(View.VISIBLE);
+        if (splashOverlay != null) splashOverlay.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "(function(){ if(typeof window.handleAndroidBackPress==='function'){ return window.handleAndroidBackPress() ? '1' : '0'; } return '0'; })()",
+                value -> {
+                    if (!"\"1\"".equals(value) && !"1".equals(value)) {
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                        } else {
+                            MainActivity.super.onBackPressed();
+                        }
+                    }
+                }
+            );
+            return;
+        }
+        super.onBackPressed();
+    }
+}
