@@ -367,19 +367,19 @@
     .drawer.open { transform: translateX(0); }
     .drawer-header {
       background: linear-gradient(165deg, var(--navy-dark), var(--navy-mid));
-      color: #fff; padding: 24px 16px 20px; text-align: center;
-      position: relative; overflow: hidden;
+      color: #fff; padding: 14px 12px 14px; text-align: center;
+      position: relative; overflow: hidden; flex-shrink: 0;
     }
     .logo-stage {
       position: relative;
       display: flex; align-items: center; justify-content: center;
-      gap: 14px;
-      margin: 0 auto 12px;
-      min-height: 124px;
+      gap: 10px;
+      margin: 0 auto 8px;
+      min-height: 98px;
     }
     .logo-ring-wrap {
       position: relative;
-      width: 118px; height: 118px;
+      width: 96px; height: 96px;
       display: grid; place-items: center;
       flex-shrink: 0;
     }
@@ -393,44 +393,44 @@
     }
     .logo-orbit::before {
       content: "✦";
-      position: absolute; top: -8px; left: 50%;
+      position: absolute; top: -7px; left: 50%;
       transform: translateX(-50%);
-      font-size: 0.75rem; color: #f6df9d;
+      font-size: 0.68rem; color: #f6df9d;
     }
     .logo-ring {
-      width: 110px; height: 110px; border-radius: 50%; padding: 4px;
+      width: 88px; height: 88px; border-radius: 50%; padding: 3px;
       border: 3px solid var(--gold); background: var(--navy-dark); overflow: hidden;
       display: grid; place-items: center; position: relative; z-index: 1;
     }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none; }
-    .logo-fallback { color: #fff; font-weight: 800; font-size: 0.9rem; line-height: 1.35; }
+    .logo-fallback { color: #fff; font-weight: 800; font-size: 0.82rem; line-height: 1.3; }
     .side-floats {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
       pointer-events: none;
     }
     .side-float-icon {
-      font-size: 0.95rem; color: #f6df9d;
+      font-size: 0.88rem; color: #f6df9d;
       will-change: transform, opacity;
       animation: sideFloat 2.8s ease-in-out infinite;
     }
-    .side-floats.right .side-float-icon:nth-child(2) { animation-delay: 0.6s; font-size: 0.78rem; }
-    .side-floats.left .side-float-icon:nth-child(1) { animation-delay: 0.35s; font-size: 0.82rem; }
-    .side-floats.left .side-float-icon:nth-child(2) { animation-delay: 1s; font-size: 1rem; }
+    .side-floats.right .side-float-icon:nth-child(2) { animation-delay: 0.6s; font-size: 0.72rem; }
+    .side-floats.left .side-float-icon:nth-child(1) { animation-delay: 0.35s; font-size: 0.76rem; }
+    .side-floats.left .side-float-icon:nth-child(2) { animation-delay: 1s; font-size: 0.92rem; }
     @keyframes orbitSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
     @keyframes sideFloat {
       0%, 100% { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.6; }
-      50% { transform: translate3d(0, -5px, 0) scale(1.18); opacity: 1; }
+      50% { transform: translate3d(0, -4px, 0) scale(1.16); opacity: 1; }
     }
-    .drawer-list { padding: 12px; display: grid; gap: 8px; }
+    .drawer-list { padding: 8px 12px; display: grid; gap: 6px; }
     .drawer-item {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; display: flex; justify-content: space-between; cursor: pointer; font-size: 0.92rem;
+      padding: 9px 12px; display: flex; justify-content: space-between; cursor: pointer; font-size: 0.88rem;
     }
     .drawer-item.danger { color: var(--danger); }
-    .drawer-version { margin-top: auto; padding: 14px; text-align: center; color: var(--muted); font-size: 0.84rem; }
+    .drawer-version { margin-top: auto; padding: 10px 14px 14px; text-align: center; color: var(--muted); font-size: 0.82rem; }
 
     /* نافذة منبثقة */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 80; display: none; place-items: center; padding: 16px; }
@@ -687,8 +687,8 @@
           <span class="side-float-icon">✦</span>
         </div>
       </div>
-      <h2 style="margin:0;font-size:1.12rem;" id="drawerTitle">زوامل أبي أسامة سليمان الكندي</h2>
-      <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;" id="drawerSub">للزوامل والقصائد والمراثي</div>
+      <h2 style="margin:0;font-size:1.02rem;" id="drawerTitle">زوامل أبي أسامة سليمان الكندي</h2>
+      <div style="font-size:0.8rem;opacity:0.9;margin-top:3px;" id="drawerSub">للزوامل والقصائد والمراثي</div>
     </div>
     <div class="drawer-list">
       <div class="drawer-item" data-action="bio"><span>نبذة تعريفية عن الشاعر</span><span>‹</span></div>
@@ -1268,6 +1268,20 @@
     const dockPlayBtn = document.getElementById("dockPlayBtn");
     const seekBar = document.getElementById("seekBar");
 
+    function notifyNativePlayer(track, isPlaying, positionMs = 0, durationMs = 0) {
+      try {
+        window.AndroidPlayer?.updateState?.(
+          String(track?.id || ""),
+          String(track?.title || "مقطع صوتي"),
+          String(track?.poet || CONFIG.appName),
+          String(track?.audioUrl || ""),
+          Boolean(isPlaying),
+          Number(positionMs) || 0,
+          Number(durationMs) || 0
+        );
+      } catch {}
+    }
+
     function fmtTime(sec) {
       if (!isFinite(sec) || sec < 0) return "00:00";
       const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -1323,8 +1337,16 @@
       if (audio.paused) audio.play().catch(() => {});
       else audio.pause();
     });
-    audio.addEventListener("play", () => { dockPlayBtn.textContent = "❚❚"; });
-    audio.addEventListener("pause", () => { dockPlayBtn.textContent = "▶"; });
+    audio.addEventListener("play", () => {
+      dockPlayBtn.textContent = "❚❚";
+      const t = tracks[currentIndex];
+      if (t) notifyNativePlayer(t, true, audio.currentTime * 1000, (audio.duration || 0) * 1000);
+    });
+    audio.addEventListener("pause", () => {
+      dockPlayBtn.textContent = "▶";
+      const t = tracks[currentIndex];
+      if (t) notifyNativePlayer(t, false, audio.currentTime * 1000, (audio.duration || 0) * 1000);
+    });
     audio.addEventListener("timeupdate", () => {
       document.getElementById("curTime").textContent = fmtTime(audio.currentTime);
       if (audio.duration) seekBar.value = (audio.currentTime / audio.duration) * 100;
@@ -1358,7 +1380,12 @@
       repeatMode = !repeatMode;
       e.currentTarget.classList.toggle("active", repeatMode);
     });
-    document.getElementById("closeDockBtn").addEventListener("click", () => { audio.pause(); dock.classList.remove("open"); });
+    document.getElementById("closeDockBtn").addEventListener("click", () => {
+      audio.pause();
+      dock.classList.remove("open");
+      const t = tracks[currentIndex];
+      if (t) notifyNativePlayer(t, false, 0, 0);
+    });
     document.getElementById("bookmarkBtn").addEventListener("click", () => syncRemoteTracks(true));
     document.getElementById("backBtn").addEventListener("click", backToHome);
 
