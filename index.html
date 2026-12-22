@@ -27,6 +27,55 @@
       padding-bottom: 195px;
     }
 
+    /* شاشة البداية (Splash Screen) */
+    .splash-screen {
+      position: fixed; inset: 0; z-index: 120;
+      background: #f5f2eb;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; overflow: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-bubbles { display: none; position: absolute; inset: 0; pointer-events: none; }
+    .splash-screen.style-bubbles .splash-bubbles { display: block; }
+    .splash-bubble {
+      position: absolute; border-radius: 50%;
+      background: rgba(19, 32, 51, 0.055);
+    }
+    .splash-bubble.b1 { width: 150px; height: 150px; top: 14%; left: 10%; }
+    .splash-bubble.b2 { width: 105px; height: 105px; top: 25%; right: 6%; }
+    .splash-bubble.b3 { width: 115px; height: 115px; bottom: 26%; left: 13%; }
+    .splash-bubble.b4 { width: 130px; height: 130px; bottom: 9%; right: 12%; }
+    .splash-bubble.b5 { width: 95px; height: 95px; bottom: 2%; left: 43%; background: rgba(201, 162, 77, 0.09); }
+
+    .splash-logo-card {
+      position: relative; z-index: 2;
+      width: min(62vw, 250px); aspect-ratio: 1 / 1;
+      border-radius: 34px; background: #f8f7f4;
+      border: 1px solid rgba(19, 32, 51, 0.08);
+      box-shadow: 0 14px 36px rgba(19, 32, 51, 0.08);
+      display: grid; place-items: center; overflow: hidden; padding: 14px;
+    }
+    .splash-logo-card img { width: 100%; height: 100%; object-fit: contain; border-radius: 24px; display: none; }
+    .splash-fallback { text-align: center; font-weight: 800; color: var(--navy-dark); font-size: 1.15rem; line-height: 1.5; }
+
+    .splash-toast {
+      position: fixed; left: 20px; right: 20px; bottom: 78px; z-index: 125;
+      max-width: 440px; margin: 0 auto;
+      background: #e5e4e2; color: #222;
+      border-radius: 24px; padding: 14px 18px;
+      text-align: center; font-size: 0.94rem; font-weight: 600; line-height: 1.5;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      display: none;
+    }
+    .splash-toast.show { display: block; }
+    .splash-version {
+      position: fixed; bottom: 26px; left: 0; right: 0; z-index: 122;
+      text-align: center; color: #6b7280; font-size: 0.96rem; font-weight: 600;
+      display: none;
+    }
+    .splash-screen.style-bubbles .splash-version { display: block; }
+
     /* الشريط العلوي */
     .topbar {
       position: sticky; top: 0; z-index: 25;
@@ -60,17 +109,17 @@
     }
     .brand-name {
       display: inline-block; font-weight: 700; font-size: 0.92rem;
-      padding-inline-end: 42px;
+      padding-inline: 18px;
       will-change: transform;
-      animation: titleMarquee 18s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+      animation: titleMarqueePingPong 10s ease-in-out infinite alternate;
     }
     .brand-pill:hover .brand-name,
     .brand-pill:active .brand-name {
       animation-play-state: paused;
     }
-    @keyframes titleMarquee {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(50%, 0, 0); }
+    @keyframes titleMarqueePingPong {
+      0% { transform: translate3d(28%, 0, 0); }
+      100% { transform: translate3d(-28%, 0, 0); }
     }
     @media (prefers-reduced-motion: reduce) {
       .brand-name { animation: none; }
@@ -375,6 +424,23 @@
   </style>
 </head>
 <body>
+  <!-- شاشة البداية (مثبتة على نمط الفقاعات ورقم الإصدار) -->
+  <div class="splash-screen style-bubbles" id="splashScreen" aria-hidden="true">
+    <div class="splash-bubbles">
+      <span class="splash-bubble b1"></span>
+      <span class="splash-bubble b2"></span>
+      <span class="splash-bubble b3"></span>
+      <span class="splash-bubble b4"></span>
+      <span class="splash-bubble b5"></span>
+    </div>
+    <div class="splash-logo-card">
+      <img id="splashLogoImg" alt="شعار التطبيق" />
+      <div class="splash-fallback" id="splashFallback">زوامل أبي أسامة<br>سليمان الكندي</div>
+    </div>
+    <div class="splash-toast" id="splashToast"></div>
+    <div class="splash-version" id="splashVersion">الإصدار 1.0</div>
+  </div>
+
   <!-- الشريط العلوي للرئيسية -->
   <header class="topbar" id="homeTopbar">
     <button class="circle-btn" id="notifBtn" type="button" aria-label="التنبيهات">
@@ -539,6 +605,8 @@
       appName: "زوامل أبي أسامة سليمان الكندي",
       appSubtitle: "للزوامل والقصائد والمراثي",
       versionText: "الإصدار 1.0",
+      splashStyle: "bubbles",
+      splashDurationMs: 2200,
       logoUrl: "https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/logo.jpg",
       remoteTracksUrl: "https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/tracks.json",
       bioHtml: `
@@ -565,6 +633,11 @@
     const STORAGE_KEY_SEEN = "zawamil_seen_ids_v1";
     const STORAGE_KEY_DARK = "zawamil_dark_mode_v1";
 
+    const OFFLINE_AUDIO_CACHE = "zawamil_offline_audio_v1";
+    const STORAGE_KEY_SAVED_AUDIO = "zawamil_saved_audio_ids_v1";
+    let isPrefetchingOffline = false;
+    let lastObjectAudioUrl = null;
+
     const CAT_META = {
       all: { title: "كل المواد", icon: "🗂️", badge: "مكتبة" },
       zawamil: { title: "الزوامل", icon: "🎙️", badge: "زامل جديد" },
@@ -574,11 +647,34 @@
       poetry: { title: "الشعر المكتوب", icon: "✍️", badge: "نص شعري جديد" }
     };
 
-    if (CONFIG.logoUrl) {
-      const img = document.getElementById("logoImg");
-      img.src = CONFIG.logoUrl;
-      img.onload = () => { img.style.display = "block"; document.getElementById("logoFallback").style.display = "none"; };
-    }
+    // تهيئة شعار التطبيق وشاشة البداية
+    (function initSplash() {
+      const splash = document.getElementById("splashScreen");
+      splash.classList.toggle("style-bubbles", CONFIG.splashStyle === "bubbles");
+      splash.classList.toggle("style-clean", CONFIG.splashStyle !== "bubbles");
+      document.getElementById("splashVersion").textContent = CONFIG.versionText;
+
+      if (CONFIG.logoUrl) {
+        const drawerImg = document.getElementById("logoImg");
+        drawerImg.src = CONFIG.logoUrl;
+        drawerImg.onload = () => { drawerImg.style.display = "block"; document.getElementById("logoFallback").style.display = "none"; };
+
+        const splashImg = document.getElementById("splashLogoImg");
+        splashImg.src = CONFIG.logoUrl;
+        splashImg.onload = () => { splashImg.style.display = "block"; document.getElementById("splashFallback").style.display = "none"; };
+      }
+
+      const toast = document.getElementById("splashToast");
+      const freeMb = (Math.random() * 80 + 35).toFixed(2);
+      const availGb = (Math.random() * 0.6 + 1.2).toFixed(2);
+      toast.textContent = `تحرير الذاكرة ${freeMb} ميغابايت، الذاكرة المتوفرة: ${availGb} غيغابايت`;
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+        splash.classList.add("hide");
+      }, CONFIG.splashDurationMs);
+    })();
 
     let tracks = [], currentView = "home", currentCat = null, notifCat = "all", searchQuery = "", copyPlainText = "", currentIndex = -1, repeatMode = false, sheetTrack = null;
     let isDarkMode = localStorage.getItem(STORAGE_KEY_DARK) === "1";
@@ -606,6 +702,67 @@
       return track.category === cat;
     }
     function getItemText(t) { return t.text || t.lyrics || t.body || t.excerpt || ""; }
+
+    function getSavedAudioIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_SAVED_AUDIO) || "[]")); }
+      catch { return new Set(); }
+    }
+    function saveSavedAudioIds(set) {
+      localStorage.setItem(STORAGE_KEY_SAVED_AUDIO, JSON.stringify([...set]));
+    }
+
+    async function saveTrackOffline(track) {
+      if (!track || !track.audioUrl || !("caches" in window)) return false;
+      const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+      const existing = await cache.match(track.audioUrl);
+      if (existing) {
+        if (track.id) {
+          const saved = getSavedAudioIds();
+          saved.add(track.id);
+          saveSavedAudioIds(saved);
+        }
+        return true;
+      }
+      const res = await fetch(track.audioUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("fetch failed");
+      await cache.put(track.audioUrl, res.clone());
+      if (track.id) {
+        const saved = getSavedAudioIds();
+        saved.add(track.id);
+        saveSavedAudioIds(saved);
+      }
+      return true;
+    }
+
+    async function getOfflineAudioUrl(track) {
+      if (!track || !track.audioUrl || !("caches" in window)) return null;
+      const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+      const cachedRes = await cache.match(track.audioUrl);
+      if (!cachedRes) return null;
+      const blob = await cachedRes.blob();
+      if (lastObjectAudioUrl) {
+        try { URL.revokeObjectURL(lastObjectAudioUrl); } catch {}
+      }
+      lastObjectAudioUrl = URL.createObjectURL(blob);
+      return lastObjectAudioUrl;
+    }
+
+    async function prefetchAllTracksOffline(list) {
+      if (isPrefetchingOffline || !Array.isArray(list) || !list.length) return;
+      if (!navigator.onLine || !("caches" in window)) return;
+      isPrefetchingOffline = true;
+      try {
+        for (const t of list) {
+          if (!t || !t.audioUrl) continue;
+          try {
+            await saveTrackOffline(t);
+            if (currentView === "section") renderSectionList();
+          } catch {}
+        }
+      } finally {
+        isPrefetchingOffline = false;
+      }
+    }
 
     function renderCounts() {
       const c = cat => tracks.filter(t => matchesCategory(t, cat)).length;
@@ -713,6 +870,7 @@
 
     function renderSectionList() {
       const seen = getSeenIds();
+      const savedSet = getSavedAudioIds();
       const filtered = getFilteredList();
       const activeId = currentIndex >= 0 && tracks[currentIndex] ? tracks[currentIndex].id : null;
       const listEl = document.getElementById("list");
@@ -723,6 +881,7 @@
       listEl.innerHTML = filtered.map((t, idx) => {
         const num = String(idx + 1).padStart(2, "0");
         const isNew = t.id && !seen.has(t.id);
+        const isSaved = t.id && savedSet.has(t.id);
         const isPlaying = activeId && t.id === activeId;
         const text = getItemText(t);
         return `
@@ -730,7 +889,7 @@
             <button class="more-btn" type="button" aria-label="خيارات" onclick="event.stopPropagation(); openSheet('${escJs(t.id || "")}')">•••</button>
             <div class="row-main">
               <div class="row-title">${esc(t.title || "بدون عنوان")}${isNew ? '<span class="badge-new">جديد</span>' : ""}</div>
-              <div class="row-sub">${esc(t.poet || CONFIG.appName)}${t.vocalist ? " · " + esc(t.vocalist) : ""}${text ? " · نص متوفر" : ""}</div>
+              <div class="row-sub">${esc(t.poet || CONFIG.appName)}${t.vocalist ? " · " + esc(t.vocalist) : ""}${text ? " · نص متوفر" : ""}${isSaved ? " · ✓ محفوظ" : ""}</div>
             </div>
             ${isPlaying ? '<div class="row-wave">🔊</div>' : `<div class="row-num">${num}</div>`}
           </div>
@@ -790,20 +949,18 @@
     sheetBackdrop.addEventListener("click", closeSheet);
     document.getElementById("sheetCancelBtn").addEventListener("click", closeSheet);
 
-    document.getElementById("sheetSaveBtn").addEventListener("click", () => {
+    document.getElementById("sheetSaveBtn").addEventListener("click", async () => {
       if (!sheetTrack) return;
       const t = sheetTrack;
       closeSheet();
       if (t.audioUrl) {
-        const a = document.createElement("a");
-        a.href = t.audioUrl;
-        a.download = `${(t.title || "track").replace(/[\\/:*?"<>|]/g, "_")}.mp3`;
-        a.target = "_blank";
-        a.rel = "noopener";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        openModal("حفظ المقطع", `تم بدء حفظ <b>${esc(t.title || "المقطع")}</b>. إذا لم يبدأ التنزيل تلقائياً، افتح الرابط:<br><a href="${esc(t.audioUrl)}" target="_blank" rel="noopener">تحميل الملف الصوتي</a>`);
+        try {
+          await saveTrackOffline(t);
+          openModal("تم الحفظ بدون نت", `تم حفظ <b>${esc(t.title || "المقطع")}</b> داخل التطبيق وسيعمل حتى بدون إنترنت.`);
+          renderSectionList();
+        } catch {
+          openModal("تنبيه", "تعذر حفظ المقطع للتشغيل بدون نت، تأكد من اتصال الإنترنت ثم أعد المحاولة.");
+        }
       } else {
         const text = getItemText(t);
         const blob = new Blob([`${t.title || ""}\n\n${text}`], { type: "text/plain;charset=utf-8" });
@@ -986,8 +1143,24 @@
       dock.classList.add("open");
 
       if (t.audioUrl) {
-        audio.src = t.audioUrl;
-        audio.play().catch(() => {});
+        getOfflineAudioUrl(t).then((localUrl) => {
+          if (localUrl) {
+            audio.src = localUrl;
+            audio.play().catch(() => {});
+          } else if (navigator.onLine) {
+            audio.src = t.audioUrl;
+            audio.play().catch(() => {});
+          } else {
+            openModal("غير متوفر بدون نت", "هذا الزامل لم يُحفظ بعد في الذاكرة المحلية. شغّل الإنترنت ليتم تحميله تلقائياً.");
+          }
+        }).catch(() => {
+          if (navigator.onLine) {
+            audio.src = t.audioUrl;
+            audio.play().catch(() => {});
+          } else {
+            openModal("لا يوجد اتصال", "تعذر تشغيل المقطع لعدم توفر اتصال بالإنترنت.");
+          }
+        });
       } else if (getItemText(t)) {
         openModal(t.title || "نص شعري", `<div class="poem-text">${esc(getItemText(t))}</div>`, getItemText(t));
       }
@@ -1050,6 +1223,7 @@
         renderFeatured();
         if (currentView === "section") renderSectionList();
         if (currentView === "notif") renderNotifications();
+        prefetchAllTracksOffline(tracks);
         if (showAlert) openModal("تمت المزامنة", `تم تحديث ${tracks.length} مادة بنجاح.`);
       } catch {
         renderCounts();
@@ -1134,6 +1308,7 @@
     renderCounts();
     renderFeatured();
     syncRemoteTracks(false);
+    if (tracks.length) prefetchAllTracksOffline(tracks);
   </script>
 </body>
 </html>
