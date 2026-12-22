@@ -5,10 +5,13 @@
     <application
         android:label="سليمان الكندي"
         android:icon="@drawable/icon"
+        android:roundIcon="@drawable/icon"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
             android:name=".MainActivity"
+            android:label="سليمان الكندي"
+            android:icon="@drawable/icon"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
