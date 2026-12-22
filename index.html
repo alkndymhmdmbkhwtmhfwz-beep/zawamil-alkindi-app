@@ -21,7 +21,9 @@
       --danger: #dc2626;
       --fav: #e11d48;
       --app-bg-image: none;
-      --bg-overlay: linear-gradient(180deg, rgba(246, 242, 235, 0.84) 0%, rgba(246, 242, 235, 0.92) 100%);
+      --bg-overlay: linear-gradient(180deg, rgba(246, 242, 235, 0.86) 0%, rgba(246, 242, 235, 0.94) 100%);
+      --bubble-color: rgba(31, 53, 84, 0.08);
+      --bubble-gold: rgba(201, 162, 77, 0.14);
     }
     * { box-sizing: border-box; }
     body {
@@ -31,16 +33,43 @@
       color: var(--text);
       padding-bottom: 195px;
       position: relative;
+      overflow-x: hidden;
     }
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: -2;
       pointer-events: none;
       background:
         var(--bg-overlay),
         var(--app-bg-image) center / cover no-repeat;
+    }
+
+    /* فقاعات موزعة في كل التطبيق */
+    .app-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .app-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--bubble-color);
+      border: 1px solid rgba(201, 162, 77, 0.16);
+      animation: appBubbleDrift 11s ease-in-out infinite;
+    }
+    .app-bubble.ab1 { width: 135px; height: 135px; top: 8%; right: -28px; background: var(--bubble-gold); animation-delay: 0s; }
+    .app-bubble.ab2 { width: 88px; height: 88px; top: 24%; left: 6%; animation-delay: -2s; }
+    .app-bubble.ab3 { width: 115px; height: 115px; top: 48%; right: 8%; background: var(--bubble-gold); animation-delay: -4s; }
+    .app-bubble.ab4 { width: 72px; height: 72px; top: 64%; left: -16px; animation-delay: -6s; }
+    .app-bubble.ab5 { width: 145px; height: 145px; bottom: 10%; right: 14%; animation-delay: -8s; }
+    .app-bubble.ab6 { width: 96px; height: 96px; bottom: 26%; left: 22%; background: var(--bubble-gold); animation-delay: -3s; }
+    @keyframes appBubbleDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -14px, 0) scale(1.06); }
     }
 
     /* شاشة البداية */
@@ -234,39 +263,32 @@
     .search-empty-sub { max-width: 340px; margin: 0 auto; font-size: 0.94rem; color: var(--muted); line-height: 1.65; }
     .search-count-bar { font-size: 0.84rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
 
-    /* سلايدر أحدث المقاطع */
+    /* سلايدر أحدث المقاطع المضمون في RTL و WebView */
     .featured-wrap {
-      overflow: hidden;
-      padding-bottom: 6px;
       position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 22px;
       touch-action: pan-y;
     }
-    .featured-track {
-      display: flex;
-      gap: 10px;
-      will-change: transform;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .featured-track.no-anim {
-      transition: none;
-    }
     .featured-card {
-      flex: 0 0 92%;
-      width: 92%;
+      width: 100%;
       background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid), var(--navy-light));
       color: #fff;
       border-radius: 22px;
-      padding: 16px 18px;
-      min-height: 132px;
+      padding: 18px 20px;
+      min-height: 138px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(19,32,51,0.18);
-      user-select: none;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .featured-card.slide-out-left { opacity: 0.2; transform: translate3d(-24px, 0, 0); }
+    .featured-card.slide-out-right { opacity: 0.2; transform: translate3d(24px, 0, 0); }
     .featured-tag { background: rgba(255,255,255,0.14); border: 1px solid rgba(201,162,77,0.55); color: #f7e5b4; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
-    .featured-title { font-size: 1.15rem; font-weight: 800; margin: 6px 0 0; }
+    .featured-title { font-size: 1.15rem; font-weight: 800; margin: 8px 0 0; line-height: 1.45; }
 
     .dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 10px 0 14px; min-height: 22px; }
     .dot {
@@ -421,7 +443,9 @@
 
     body.dark-mode {
       --cream: #0e1726; --card: #162235; --text: #f1f5f9; --muted: #9fb0c7; --border: #273852;
-      --bg-overlay: linear-gradient(180deg, rgba(14, 23, 38, 0.82) 0%, rgba(14, 23, 38, 0.92) 100%);
+      --bg-overlay: linear-gradient(180deg, rgba(14, 23, 38, 0.84) 0%, rgba(14, 23, 38, 0.94) 100%);
+      --bubble-color: rgba(255, 255, 255, 0.05);
+      --bubble-gold: rgba(201, 162, 77, 0.12);
     }
     body.dark-mode .topbar { background: rgba(14, 23, 38, 0.92); }
     body.dark-mode .drawer, body.dark-mode .dock-player { background: var(--cream); }
@@ -434,6 +458,15 @@
   </style>
 </head>
 <body>
+  <div class="app-bubbles" aria-hidden="true">
+    <span class="app-bubble ab1"></span>
+    <span class="app-bubble ab2"></span>
+    <span class="app-bubble ab3"></span>
+    <span class="app-bubble ab4"></span>
+    <span class="app-bubble ab5"></span>
+    <span class="app-bubble ab6"></span>
+  </div>
+
   <div class="splash-screen style-bubbles" id="splashScreen" aria-hidden="true">
     <div class="splash-bubbles">
       <span class="splash-bubble b1"></span><span class="splash-bubble b2"></span><span class="splash-bubble b3"></span><span class="splash-bubble b4"></span><span class="splash-bubble b5"></span>
@@ -674,7 +707,7 @@
     let isDarkMode = localStorage.getItem(STORAGE_KEY_DARK) === "1";
 
     // حالة سلايدر أحدث المواد
-    let featuredSlideCount = 0;
+    let featuredSlides = [];
     let featuredActiveIndex = 0;
     let featuredAutoTimer = null;
     let featuredResumeTimer = null;
@@ -838,31 +871,39 @@
       });
     }
 
-    function getFeaturedStepPx() {
+    function renderFeaturedCardContent(index) {
       const wrap = document.getElementById("featuredWrap");
-      const track = document.getElementById("featuredTrack");
-      if (!wrap || !track) return 0;
-      const card = track.querySelector(".featured-card");
-      if (!card) return wrap.clientWidth;
-      const gap = parseFloat(getComputedStyle(track).gap) || 10;
-      return card.getBoundingClientRect().width + gap;
+      if (!wrap) return;
+      const t = featuredSlides[index];
+      if (!t) {
+        wrap.innerHTML = `<div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="featured-card" onclick="openSection('${escJs(t.category || "all")}', '${escJs(t.id || "")}')">
+          <div><span class="featured-tag">أحدث المواد</span></div>
+          <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
+        </div>
+      `;
     }
 
-    function applyFeaturedTransform(index, animate = true) {
-      const track = document.getElementById("featuredTrack");
-      if (!track) return;
-      const step = getFeaturedStepPx();
-      const offset = index * step;
-      track.classList.toggle("no-anim", !animate);
-      track.style.transform = `translate3d(${offset}px, 0, 0)`;
-    }
-
-    function goToFeaturedSlide(index, smooth = true) {
-      if (featuredSlideCount <= 0) return;
-      const safeIndex = ((index % featuredSlideCount) + featuredSlideCount) % featuredSlideCount;
+    function goToFeaturedSlide(index, direction = 1) {
+      const count = featuredSlides.length;
+      if (count <= 0) return;
+      const safeIndex = ((index % count) + count) % count;
       featuredActiveIndex = safeIndex;
-      applyFeaturedTransform(safeIndex, smooth);
+      const wrap = document.getElementById("featuredWrap");
+      const currentCard = wrap?.querySelector(".featured-card");
       updateDotsActive(safeIndex);
+
+      if (currentCard && count > 1) {
+        currentCard.classList.add(direction >= 0 ? "slide-out-left" : "slide-out-right");
+        setTimeout(() => {
+          renderFeaturedCardContent(safeIndex);
+        }, 140);
+      } else {
+        renderFeaturedCardContent(safeIndex);
+      }
     }
 
     function stopFeaturedAutoSlide() {
@@ -881,53 +922,40 @@
 
     function startFeaturedAutoSlide() {
       stopFeaturedAutoSlide();
-      if (featuredSlideCount <= 1 || currentView !== "home" || document.hidden) return;
+      if (featuredSlides.length <= 1 || currentView !== "home" || document.hidden) return;
       featuredAutoTimer = setInterval(() => {
-        if (currentView !== "home" || document.hidden || featuredSlideCount <= 1) return;
-        goToFeaturedSlide(featuredActiveIndex + 1, true);
+        if (currentView !== "home" || document.hidden || featuredSlides.length <= 1) return;
+        goToFeaturedSlide(featuredActiveIndex + 1, 1);
       }, 5000);
     }
 
     function renderFeatured() {
-      const wrap = document.getElementById("featuredWrap");
       const dots = document.getElementById("dots");
-      const latest = tracks.slice(0, 5);
-      featuredSlideCount = latest.length;
+      featuredSlides = tracks.slice(0, 5);
       featuredActiveIndex = 0;
 
-      if (!latest.length) {
-        wrap.innerHTML = `<div class="featured-track" id="featuredTrack"><div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div></div>`;
+      renderFeaturedCardContent(0);
+
+      if (featuredSlides.length <= 1) {
         dots.innerHTML = "";
         stopFeaturedAutoSlide();
         return;
       }
 
-      wrap.innerHTML = `
-        <div class="featured-track" id="featuredTrack">
-          ${latest.map(t => `
-            <div class="featured-card" onclick="openSection('${t.category || "all"}', '${escJs(t.id || "")}')">
-              <div><span class="featured-tag">أحدث المواد</span></div>
-              <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
-            </div>
-          `).join("")}
-        </div>
-      `;
-
-      dots.innerHTML = latest.map((_, i) => `
+      dots.innerHTML = featuredSlides.map((_, i) => `
         <button class="dot ${i === 0 ? "active" : ""}" type="button" aria-label="البطاقة ${i + 1}" aria-selected="${i === 0 ? "true" : "false"}"></button>
       `).join("");
 
       dots.querySelectorAll(".dot").forEach((dot, i) => {
         dot.addEventListener("click", (e) => {
           e.stopPropagation();
-          goToFeaturedSlide(i, true);
+          const dir = i >= featuredActiveIndex ? 1 : -1;
+          goToFeaturedSlide(i, dir);
           stopFeaturedAutoSlide();
           scheduleFeaturedResume(5000);
         });
       });
 
-      applyFeaturedTransform(0, false);
-      updateDotsActive(0);
       startFeaturedAutoSlide();
     }
 
@@ -936,45 +964,29 @@
       if (!wrap) return;
 
       wrap.addEventListener("touchstart", (e) => {
-        if (!e.touches.length || featuredSlideCount <= 1) return;
+        if (!e.touches.length || featuredSlides.length <= 1) return;
         featuredDragging = true;
         featuredTouchStartX = e.touches[0].clientX;
         featuredTouchDeltaX = 0;
         stopFeaturedAutoSlide();
-        const track = document.getElementById("featuredTrack");
-        if (track) track.classList.add("no-anim");
       }, { passive: true });
 
       wrap.addEventListener("touchmove", (e) => {
         if (!featuredDragging || !e.touches.length) return;
         featuredTouchDeltaX = e.touches[0].clientX - featuredTouchStartX;
-        const track = document.getElementById("featuredTrack");
-        const step = getFeaturedStepPx();
-        if (track && step > 0) {
-          const base = featuredActiveIndex * step;
-          track.style.transform = `translate3d(${base + featuredTouchDeltaX}px, 0, 0)`;
-        }
       }, { passive: true });
 
       wrap.addEventListener("touchend", () => {
         if (!featuredDragging) return;
         featuredDragging = false;
-        const threshold = 45;
+        const threshold = 40;
         if (featuredTouchDeltaX < -threshold) {
-          goToFeaturedSlide(featuredActiveIndex + 1, true);
+          goToFeaturedSlide(featuredActiveIndex + 1, 1);
         } else if (featuredTouchDeltaX > threshold) {
-          goToFeaturedSlide(featuredActiveIndex - 1, true);
-        } else {
-          goToFeaturedSlide(featuredActiveIndex, true);
+          goToFeaturedSlide(featuredActiveIndex - 1, -1);
         }
         scheduleFeaturedResume(5000);
       }, { passive: true });
-
-      window.addEventListener("resize", () => {
-        if (currentView === "home" && featuredSlideCount > 0) {
-          applyFeaturedTransform(featuredActiveIndex, false);
-        }
-      });
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) stopFeaturedAutoSlide();
