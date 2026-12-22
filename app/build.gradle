@@ -1,25 +1,36 @@
-apply plugin: 'com.android.application'
+name: Build APK
 
-android {
-    namespace 'com.alkindi.zawamil'
-    compileSdk 34
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-    defaultConfig {
-        applicationId 'com.alkindi.zawamil'
-        minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName '1.0'
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: npm install -g cordova
+      - name: Build APK
+        run: |
+          cp app/src/main/res/drawable/icon.jpg /tmp/icon.jpg
+          rm -rf app
+          npx cordova create app com.sulaimankindi.app SulaimanAlkindi
+          cp index.html app/www/index.html
+          convert /tmp/icon.jpg -resize 512x512^ -gravity center -extent 512x512 app/www/icon.png
+          sed -i 's|<name>.*</name>|<name>سليمان الكندي</name>|' app/config.xml
+          sed -i 's|</widget>|<icon src="www/icon.png" /></widget>|' app/config.xml
+          cd app
+          npx cordova platform add android
+          npx cordova build android --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SulaimanAlkindi-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
