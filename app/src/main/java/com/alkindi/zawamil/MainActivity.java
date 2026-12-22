@@ -3,6 +3,7 @@ package com.alkindi.zawamil;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -14,12 +15,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        int navyColor = Color.parseColor("#132033");
-        getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        getWindow().getDecorView().setBackgroundColor(navyColor);
+        int bgColor = Color.parseColor("#f6f2eb");
+        getWindow().getDecorView().setBackgroundColor(bgColor);
 
         webView = new WebView(this);
-        webView.setBackgroundColor(navyColor);
+        webView.setBackgroundColor(bgColor);
+        webView.setVisibility(View.INVISIBLE);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
@@ -31,11 +32,8 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
-                view.setBackgroundColor(navyColor);
-                view.evaluateJavascript(
-                    "if(window.handleAndroidBackPress){window.__hasBackHandler=true;}",
-                    null
-                );
+                view.setBackgroundColor(bgColor);
+                view.setVisibility(View.VISIBLE);
             }
         });
 
