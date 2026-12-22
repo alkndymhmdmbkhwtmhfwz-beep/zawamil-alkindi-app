@@ -747,6 +747,7 @@
     const STORAGE_KEY_TRACKS = "zawamil_remote_tracks_v1";
     const STORAGE_KEY_SEEN = "zawamil_seen_ids_v1";
     const STORAGE_KEY_DARK = "zawamil_dark_mode_v1";
+    const STORAGE_KEY_NOTIFIED = "zawamil_notified_ids_v1";
 
     const OFFLINE_AUDIO_CACHE = "zawamil_offline_audio_v1";
     const STORAGE_KEY_SAVED_AUDIO = "zawamil_saved_audio_ids_v1";
@@ -807,6 +808,15 @@
       catch { return new Set(); }
     }
     function saveSeenIds(set) { localStorage.setItem(STORAGE_KEY_SEEN, JSON.stringify([...set])); }
+
+    function getNotifiedIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_NOTIFIED) || "[]")); }
+      catch { return new Set(); }
+    }
+    function saveNotifiedIds(set) {
+      localStorage.setItem(STORAGE_KEY_NOTIFIED, JSON.stringify([...set]));
+    }
+
     function loadCachedTracks() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_TRACKS) || "{}");
@@ -878,6 +888,40 @@
         }
       } finally {
         isPrefetchingOffline = false;
+      }
+    }
+
+    function notifyDeviceForNewTracks(nextTracks) {
+      const notified = getNotifiedIds();
+      const fresh = nextTracks.filter(t => t && t.id && !notified.has(t.id));
+      if (!fresh.length) return;
+
+      fresh.forEach(t => notified.add(t.id));
+      saveNotifiedIds(notified);
+
+      const sample = fresh[0];
+      const body = fresh.length === 1
+        ? (sample.title || "تمت إضافة مادة جديدة")
+        : `تمت إضافة ${fresh.length} مواد جديدة: ${sample.title || ""}`;
+
+      try {
+        if (window.AndroidNotify?.showNewContentNotification) {
+          window.AndroidNotify.showNewContentNotification(
+            CONFIG.appName,
+            body,
+            String(sample.category || "all")
+          );
+          return;
+        }
+      } catch {}
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(CONFIG.appName, {
+            body,
+            icon: CONFIG.logoUrl || undefined
+          });
+        } catch {}
       }
     }
 
@@ -1408,6 +1452,7 @@
         if (!Array.isArray(data.tracks)) throw new Error();
         tracks = data.tracks;
         localStorage.setItem(STORAGE_KEY_TRACKS, JSON.stringify({ version: data.version || 1, tracks }));
+        notifyDeviceForNewTracks(tracks);
         renderCounts();
         renderFeatured();
         if (currentView === "section") renderSectionList();
