@@ -22,8 +22,9 @@
       --fav: #e11d48;
       --app-bg-image: none;
       --bg-overlay: linear-gradient(180deg, rgba(246, 242, 235, 0.86) 0%, rgba(246, 242, 235, 0.94) 100%);
-      --bubble-color: rgba(31, 53, 84, 0.08);
-      --bubble-gold: rgba(201, 162, 77, 0.14);
+      --bubble-color: rgba(255, 255, 255, 0.22);
+      --bubble-gold: rgba(246, 223, 157, 0.28);
+      --bubble-border: rgba(201, 162, 77, 0.26);
     }
     * { box-sizing: border-box; }
     body {
@@ -46,30 +47,33 @@
         var(--app-bg-image) center / cover no-repeat;
     }
 
-    /* فقاعات موزعة في كل التطبيق */
+    /* فقاعات تظهر فوق الأقسام والبطاقات دون إعاقة اللمس */
     .app-bubbles {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 15;
       pointer-events: none;
       overflow: hidden;
     }
     .app-bubble {
       position: absolute;
       border-radius: 50%;
-      background: var(--bubble-color);
-      border: 1px solid rgba(201, 162, 77, 0.16);
-      animation: appBubbleDrift 11s ease-in-out infinite;
+      background: radial-gradient(circle at 30% 30%, var(--bubble-gold), var(--bubble-color) 70%, transparent 100%);
+      border: 1px solid var(--bubble-border);
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.22);
+      animation: appBubbleDrift 12s ease-in-out infinite;
     }
-    .app-bubble.ab1 { width: 135px; height: 135px; top: 8%; right: -28px; background: var(--bubble-gold); animation-delay: 0s; }
-    .app-bubble.ab2 { width: 88px; height: 88px; top: 24%; left: 6%; animation-delay: -2s; }
-    .app-bubble.ab3 { width: 115px; height: 115px; top: 48%; right: 8%; background: var(--bubble-gold); animation-delay: -4s; }
-    .app-bubble.ab4 { width: 72px; height: 72px; top: 64%; left: -16px; animation-delay: -6s; }
-    .app-bubble.ab5 { width: 145px; height: 145px; bottom: 10%; right: 14%; animation-delay: -8s; }
-    .app-bubble.ab6 { width: 96px; height: 96px; bottom: 26%; left: 22%; background: var(--bubble-gold); animation-delay: -3s; }
+    .app-bubble.ab1 { width: 110px; height: 110px; top: 10%; right: -22px; animation-delay: 0s; }
+    .app-bubble.ab2 { width: 64px; height: 64px; top: 23%; left: 6%; animation-delay: -2.2s; }
+    .app-bubble.ab3 { width: 86px; height: 86px; top: 43%; right: 5%; animation-delay: -4.4s; }
+    .app-bubble.ab4 { width: 52px; height: 52px; top: 61%; left: 8%; animation-delay: -6.6s; }
+    .app-bubble.ab5 { width: 98px; height: 98px; bottom: 18%; right: 10%; animation-delay: -8.8s; }
+    .app-bubble.ab6 { width: 70px; height: 70px; bottom: 32%; left: 16%; animation-delay: -3.5s; }
+    .app-bubble.ab7 { width: 42px; height: 42px; top: 15%; left: 34%; animation-delay: -5.2s; }
+    .app-bubble.ab8 { width: 58px; height: 58px; top: 75%; right: 32%; animation-delay: -7.4s; }
     @keyframes appBubbleDrift {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(0, -14px, 0) scale(1.06); }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+      50% { transform: translate3d(0, -16px, 0) scale(1.07); opacity: 0.95; }
     }
 
     /* شاشة البداية */
@@ -226,7 +230,7 @@
       font-size: 0.98rem; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
     }
 
-    .container { max-width: 820px; margin: 0 auto; padding: 8px 12px 16px; }
+    .container { max-width: 820px; margin: 0 auto; padding: 8px 12px 16px; position: relative; z-index: 5; }
 
     /* شاشة البحث العام */
     .search-view { display: none; padding: 14px 4px 18px; }
@@ -263,16 +267,28 @@
     .search-empty-sub { max-width: 340px; margin: 0 auto; font-size: 0.94rem; color: var(--muted); line-height: 1.65; }
     .search-count-bar { font-size: 0.84rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
 
-    /* سلايدر أحدث المقاطع المضمون في RTL و WebView */
+    /* سلايدر أحدث المقاطع بسحب حي وتنسيق أنيق في RTL */
     .featured-wrap {
       position: relative;
       width: 100%;
       overflow: hidden;
       border-radius: 22px;
       touch-action: pan-y;
+      direction: ltr;
+    }
+    .featured-track {
+      display: flex;
+      width: 100%;
+      will-change: transform;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .featured-track.dragging {
+      transition: none;
     }
     .featured-card {
+      flex: 0 0 100%;
       width: 100%;
+      direction: rtl;
       background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid), var(--navy-light));
       color: #fff;
       border-radius: 22px;
@@ -283,14 +299,12 @@
       justify-content: space-between;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(19,32,51,0.18);
-      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
     }
-    .featured-card.slide-out-left { opacity: 0.2; transform: translate3d(-24px, 0, 0); }
-    .featured-card.slide-out-right { opacity: 0.2; transform: translate3d(24px, 0, 0); }
     .featured-tag { background: rgba(255,255,255,0.14); border: 1px solid rgba(201,162,77,0.55); color: #f7e5b4; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
     .featured-title { font-size: 1.15rem; font-weight: 800; margin: 8px 0 0; line-height: 1.45; }
 
-    .dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 10px 0 14px; min-height: 22px; }
+    .dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 10px 0 14px; min-height: 22px; position: relative; z-index: 20; }
     .dot {
       width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1;
       border: none; padding: 0; cursor: pointer;
@@ -444,8 +458,9 @@
     body.dark-mode {
       --cream: #0e1726; --card: #162235; --text: #f1f5f9; --muted: #9fb0c7; --border: #273852;
       --bg-overlay: linear-gradient(180deg, rgba(14, 23, 38, 0.84) 0%, rgba(14, 23, 38, 0.94) 100%);
-      --bubble-color: rgba(255, 255, 255, 0.05);
-      --bubble-gold: rgba(201, 162, 77, 0.12);
+      --bubble-color: rgba(255, 255, 255, 0.08);
+      --bubble-gold: rgba(246, 223, 157, 0.16);
+      --bubble-border: rgba(246, 223, 157, 0.22);
     }
     body.dark-mode .topbar { background: rgba(14, 23, 38, 0.92); }
     body.dark-mode .drawer, body.dark-mode .dock-player { background: var(--cream); }
@@ -465,6 +480,8 @@
     <span class="app-bubble ab4"></span>
     <span class="app-bubble ab5"></span>
     <span class="app-bubble ab6"></span>
+    <span class="app-bubble ab7"></span>
+    <span class="app-bubble ab8"></span>
   </div>
 
   <div class="splash-screen style-bubbles" id="splashScreen" aria-hidden="true">
@@ -696,7 +713,6 @@
     const STORAGE_KEY_DARK = "zawamil_dark_mode_v1";
     const STORAGE_KEY_NOTIFIED = "zawamil_notified_ids_v1";
     const STORAGE_KEY_FAVS = "zawamil_favorites_v1";
-    const OFFLINE_AUDIO_CACHE = "zawamil_offline_audio_v1";
     const STORAGE_KEY_SAVED_AUDIO = "zawamil_saved_audio_ids_v1";
 
     let isPrefetchingOffline = false;
@@ -714,6 +730,7 @@
     let featuredTouchStartX = 0;
     let featuredTouchDeltaX = 0;
     let featuredDragging = false;
+    let featuredMoved = false;
 
     const CAT_META = {
       all: { title: "كل المواد", icon: "🗂️", badge: "مكتبة" },
@@ -791,25 +808,37 @@
     const getItemText = t => t.text || t.lyrics || t.body || t.excerpt || "";
     const getSavedAudioIds = () => getSet(STORAGE_KEY_SAVED_AUDIO);
 
+    function openAudioDB() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open("zawamil_offline", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("audio");
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function idbGet(k) {
+      const db = await openAudioDB();
+      return new Promise((res, rej) => { const q = db.transaction("audio").objectStore("audio").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    }
+    async function idbPut(k, v) {
+      const db = await openAudioDB();
+      return new Promise((res, rej) => { const q = db.transaction("audio", "readwrite").objectStore("audio").put(v, k); q.onsuccess = () => res(); q.onerror = () => rej(q.error); });
+    }
     async function saveTrackOffline(track) {
-      if (!track || !track.audioUrl || !("caches" in window)) return false;
-      const cache = await caches.open(OFFLINE_AUDIO_CACHE);
-      let res = await cache.match(track.audioUrl);
-      if (!res) {
-        res = await fetch(track.audioUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error("fetch failed");
-        await cache.put(track.audioUrl, res.clone());
+      if (!track || !track.audioUrl) return false;
+      if (!await idbGet(track.audioUrl)) {
+        const r = await fetch(track.audioUrl, { cache: "no-store" });
+        if (!r.ok) throw new Error("fetch");
+        await idbPut(track.audioUrl, await r.blob());
       }
-      if (track.id) { const s = getSavedAudioIds(); s.add(track.id); saveSet(STORAGE_KEY_SAVED_AUDIO, s); }
+      const s = getSavedAudioIds();
+      if (track.id) { s.add(track.id); saveSet(STORAGE_KEY_SAVED_AUDIO, s); }
       return true;
     }
-
     async function getOfflineAudioUrl(track) {
-      if (!track || !track.audioUrl || !("caches" in window)) return null;
-      const cache = await caches.open(OFFLINE_AUDIO_CACHE);
-      const cachedRes = await cache.match(track.audioUrl);
-      if (!cachedRes) return null;
-      const blob = await cachedRes.blob();
+      if (!track || !track.audioUrl) return null;
+      const blob = await idbGet(track.audioUrl);
+      if (!blob) return null;
       if (lastObjectAudioUrl) try { URL.revokeObjectURL(lastObjectAudioUrl); } catch {}
       lastObjectAudioUrl = URL.createObjectURL(blob);
       return lastObjectAudioUrl;
@@ -871,39 +900,22 @@
       });
     }
 
-    function renderFeaturedCardContent(index) {
+    function applyFeaturedTrackOffset(index, extraPx = 0, animate = true) {
+      const track = document.getElementById("featuredTrack");
       const wrap = document.getElementById("featuredWrap");
-      if (!wrap) return;
-      const t = featuredSlides[index];
-      if (!t) {
-        wrap.innerHTML = `<div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div>`;
-        return;
-      }
-      wrap.innerHTML = `
-        <div class="featured-card" onclick="openSection('${escJs(t.category || "all")}', '${escJs(t.id || "")}')">
-          <div><span class="featured-tag">أحدث المواد</span></div>
-          <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
-        </div>
-      `;
+      if (!track || !wrap) return;
+      const width = wrap.clientWidth || 1;
+      track.classList.toggle("dragging", !animate);
+      track.style.transform = `translate3d(${-index * width + extraPx}px, 0, 0)`;
     }
 
-    function goToFeaturedSlide(index, direction = 1) {
+    function goToFeaturedSlide(index, animate = true) {
       const count = featuredSlides.length;
       if (count <= 0) return;
       const safeIndex = ((index % count) + count) % count;
       featuredActiveIndex = safeIndex;
-      const wrap = document.getElementById("featuredWrap");
-      const currentCard = wrap?.querySelector(".featured-card");
+      applyFeaturedTrackOffset(safeIndex, 0, animate);
       updateDotsActive(safeIndex);
-
-      if (currentCard && count > 1) {
-        currentCard.classList.add(direction >= 0 ? "slide-out-left" : "slide-out-right");
-        setTimeout(() => {
-          renderFeaturedCardContent(safeIndex);
-        }, 140);
-      } else {
-        renderFeaturedCardContent(safeIndex);
-      }
     }
 
     function stopFeaturedAutoSlide() {
@@ -925,16 +937,40 @@
       if (featuredSlides.length <= 1 || currentView !== "home" || document.hidden) return;
       featuredAutoTimer = setInterval(() => {
         if (currentView !== "home" || document.hidden || featuredSlides.length <= 1) return;
-        goToFeaturedSlide(featuredActiveIndex + 1, 1);
+        goToFeaturedSlide(featuredActiveIndex + 1, true);
       }, 5000);
     }
 
     function renderFeatured() {
+      const wrap = document.getElementById("featuredWrap");
       const dots = document.getElementById("dots");
       featuredSlides = tracks.slice(0, 5);
       featuredActiveIndex = 0;
 
-      renderFeaturedCardContent(0);
+      if (!featuredSlides.length) {
+        wrap.innerHTML = `<div class="featured-track" id="featuredTrack"><div class="featured-card"><span class="featured-tag">أحدث المواد</span><div class="featured-title">ديوان الكندي</div></div></div>`;
+        dots.innerHTML = "";
+        stopFeaturedAutoSlide();
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="featured-track" id="featuredTrack">
+          ${featuredSlides.map(t => `
+            <div class="featured-card" data-cat="${esc(t.category || "all")}" data-id="${esc(t.id || "")}">
+              <div><span class="featured-tag">أحدث المواد</span></div>
+              <div class="featured-title">${esc(t.title || "بدون عنوان")}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      wrap.querySelectorAll(".featured-card").forEach(card => {
+        card.addEventListener("click", () => {
+          if (featuredMoved) return;
+          openSection(card.dataset.cat || "all", card.dataset.id || "");
+        });
+      });
 
       if (featuredSlides.length <= 1) {
         dots.innerHTML = "";
@@ -949,13 +985,13 @@
       dots.querySelectorAll(".dot").forEach((dot, i) => {
         dot.addEventListener("click", (e) => {
           e.stopPropagation();
-          const dir = i >= featuredActiveIndex ? 1 : -1;
-          goToFeaturedSlide(i, dir);
+          goToFeaturedSlide(i, true);
           stopFeaturedAutoSlide();
           scheduleFeaturedResume(5000);
         });
       });
 
+      goToFeaturedSlide(0, false);
       startFeaturedAutoSlide();
     }
 
@@ -966,27 +1002,40 @@
       wrap.addEventListener("touchstart", (e) => {
         if (!e.touches.length || featuredSlides.length <= 1) return;
         featuredDragging = true;
+        featuredMoved = false;
         featuredTouchStartX = e.touches[0].clientX;
         featuredTouchDeltaX = 0;
         stopFeaturedAutoSlide();
+        applyFeaturedTrackOffset(featuredActiveIndex, 0, false);
       }, { passive: true });
 
       wrap.addEventListener("touchmove", (e) => {
         if (!featuredDragging || !e.touches.length) return;
         featuredTouchDeltaX = e.touches[0].clientX - featuredTouchStartX;
+        if (Math.abs(featuredTouchDeltaX) > 10) featuredMoved = true;
+        applyFeaturedTrackOffset(featuredActiveIndex, featuredTouchDeltaX, false);
       }, { passive: true });
 
       wrap.addEventListener("touchend", () => {
         if (!featuredDragging) return;
         featuredDragging = false;
-        const threshold = 40;
+        const threshold = Math.min(65, (wrap.clientWidth || 300) * 0.18);
         if (featuredTouchDeltaX < -threshold) {
-          goToFeaturedSlide(featuredActiveIndex + 1, 1);
+          goToFeaturedSlide(featuredActiveIndex + 1, true);
         } else if (featuredTouchDeltaX > threshold) {
-          goToFeaturedSlide(featuredActiveIndex - 1, -1);
+          goToFeaturedSlide(featuredActiveIndex - 1, true);
+        } else {
+          goToFeaturedSlide(featuredActiveIndex, true);
         }
+        setTimeout(() => { featuredMoved = false; }, 120);
         scheduleFeaturedResume(5000);
       }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        if (currentView === "home" && featuredSlides.length > 0) {
+          applyFeaturedTrackOffset(featuredActiveIndex, 0, false);
+        }
+      });
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) stopFeaturedAutoSlide();
@@ -1500,43 +1549,6 @@
     renderCounts(); renderFeatured();
     syncRemoteTracks(false);
     if (tracks.length) prefetchAllTracksOffline(tracks);
-  </script>
-
-  <script>
-    function openAudioDB() {
-      return new Promise((res, rej) => {
-        const r = indexedDB.open("zawamil_offline", 1);
-        r.onupgradeneeded = () => r.result.createObjectStore("audio");
-        r.onsuccess = () => res(r.result);
-        r.onerror = () => rej(r.error);
-      });
-    }
-    async function idbGet(k) {
-      const db = await openAudioDB();
-      return new Promise((res, rej) => { const q = db.transaction("audio").objectStore("audio").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
-    }
-    async function idbPut(k, v) {
-      const db = await openAudioDB();
-      return new Promise((res, rej) => { const q = db.transaction("audio", "readwrite").objectStore("audio").put(v, k); q.onsuccess = () => res(); q.onerror = () => rej(q.error); });
-    }
-    saveTrackOffline = async function(track) {
-      if (!track || !track.audioUrl) return false;
-      if (!await idbGet(track.audioUrl)) {
-        const r = await fetch(track.audioUrl);
-        if (!r.ok) throw new Error("fetch");
-        await idbPut(track.audioUrl, await r.blob());
-      }
-      const s = getSavedAudioIds(); if (track.id) s.add(track.id); saveSet(STORAGE_KEY_SAVED_AUDIO, s);
-      return true;
-    };
-    getOfflineAudioUrl = async function(track) {
-      if (!track || !track.audioUrl) return null;
-      const blob = await idbGet(track.audioUrl);
-      if (!blob) return null;
-      if (lastObjectAudioUrl) try { URL.revokeObjectURL(lastObjectAudioUrl); } catch {}
-      lastObjectAudioUrl = URL.createObjectURL(blob);
-      return lastObjectAudioUrl;
-    };
   </script>
 </body>
 </html>
