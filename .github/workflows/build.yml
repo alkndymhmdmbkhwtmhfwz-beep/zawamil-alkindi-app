@@ -1,6 +1,8 @@
 name: Build APK
+
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -8,27 +10,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
-
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: npm install -g cordova
       - name: Build APK
         run: |
-          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          npm install -g cordova
+          cp app/src/main/res/drawable/icon.jpg /tmp/icon.jpg
           rm -rf app
-          cordova create app com.sulaiman.alkindi "SulaimanAlkindi"
-          cp index.html app/www/
-          cp icon.png app/www/ || true
-          cp *.mp3 app/www/ || true
+          npx cordova create app com.sulaimankindi.app SulaimanAlkindi
+          cp index.html app/www/index.html
+          convert /tmp/icon.jpg -resize 512x512^ -gravity center -extent 512x512 app/www/icon.png
+          sed -i 's|<name>.*</name>|<name>سليمان الكندي</name>|' app/config.xml
+          sed -i 's|</widget>|<icon src="www/icon.png" /></widget>|' app/config.xml
           cd app
-          cordova platform add android
-          cordova build android --debug
-          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../SulaimanAlkindi.apk
-
+          npx cordova platform add android
+          npx cordova build android --debug
       - uses: actions/upload-artifact@v4
         with:
           name: SulaimanAlkindi-APK
-          path: SulaimanAlkindi.apk
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
