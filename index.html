@@ -116,7 +116,7 @@
       border-bottom: 1px solid rgba(19,32,51,0.06);
     }
 
-    /* هيدر القسم الثابت (مطابق للصورة) */
+    /* هيدر القسم الثابت */
     .section-header {
       position: sticky; top: 0; z-index: 26;
       background: linear-gradient(180deg, var(--navy-dark), var(--navy-mid));
@@ -376,8 +376,6 @@
     .modal-box { width: 100%; max-width: 500px; max-height: 84vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 18px; line-height: 1.9; }
     .modal-box h3 { margin: 0 0 10px; color: var(--navy-dark); }
     .poem-text { white-space: pre-line; font-size: 1rem; color: var(--text); }
-    .share-choices { display: grid; gap: 10px; margin-top: 8px; }
-    .share-choice-btn { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--cream); color: var(--navy-dark); font-size: 0.96rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-decoration: none; }
 
     .settings-group-title { font-size: 0.9rem; font-weight: 800; color: var(--muted); margin: 12px 0 6px; padding-inline-start: 8px; border-inline-start: 3px solid var(--gold); }
     .settings-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
@@ -397,7 +395,7 @@
     }
     body.dark-mode .topbar { background: rgba(14, 23, 38, 0.92); }
     body.dark-mode .drawer, body.dark-mode .dock-player { background: var(--cream); }
-    body.dark-mode .modal-box, body.dark-mode .action-sheet, body.dark-mode .drawer-item, body.dark-mode .sheet-btn, body.dark-mode .share-choice-btn, body.dark-mode .search-box-card, body.dark-mode .filter-select { background: var(--card); color: var(--text); }
+    body.dark-mode .modal-box, body.dark-mode .action-sheet, body.dark-mode .drawer-item, body.dark-mode .sheet-btn, body.dark-mode .search-box-card, body.dark-mode .filter-select { background: var(--card); color: var(--text); }
 
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-btn { flex: 1; padding: 10px; border: none; border-radius: 12px; background: var(--navy-mid); color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
@@ -583,7 +581,6 @@
       <div style="font-size:0.84rem;opacity:0.92;margin-top:4px;">للزوامل والقصائد والمراثي</div>
     </div>
     <div class="drawer-list">
-      <div class="drawer-item" data-action="favorites"><span>المفضلة</span><span>♥</span></div>
       <div class="drawer-item" data-action="bio"><span>نبذة تعريفية عن الشاعر</span><span>‹</span></div>
       <div class="drawer-item" data-action="accounts"><span>الحسابات الرسمية</span><span>‹</span></div>
       <div class="drawer-item" data-action="notifications"><span>الإشعارات والتنبيهات</span><span>‹</span></div>
@@ -621,7 +618,10 @@
         <p><b>التعريف بالشاعر سليمان عبده أحمد نصار الكندي</b></p>
         <p>ولد الشاعر: أبو أسامة سليمان عبده أحمد نصار الكندي في عام 1998م أو 1999م، في بلاد وصاب العالي، محافظة ذمار، مخلاف جعر، بني كندة، قرية بني مسيغ.</p>
       `,
-      accountsHtml: 'القناة الرسمية على يوتيوب:<br><a href="https://youtube.com/@fghk4444?si=GDJdVtpSsPbNjUBf" target="_blank" rel="noopener">youtube.com/@fghk4444</a>',
+      accountsHtml: `
+        <p>القناة الرسمية على يوتيوب:<br><a href="https://youtube.com/@fghk4444?si=GDJdVtpSsPbNjUBf" target="_blank" rel="noopener">youtube.com/@fghk4444</a></p>
+        <p>مجموعة الواتساب:<br><a href="https://chat.whatsapp.com/LEJqgzEnLpE4siCfEgH64n" target="_blank" rel="noopener">chat.whatsapp.com/LEJqgzEnLpE4siCfEgH64n</a></p>
+      `,
       contactHtml: 'لطلب الزوامل والقصائد والتواصل:<br><b>772973701</b><br><a href="tel:772973701">اتصال مباشر</a>',
       aboutAppHtml: "مكتبة صوتية ونصية تدعم التحديث السحابي",
       aboutDevHtml: `<p><b>أبو العُمـــــــران الكندي</b></p><p>للتواصل: <b>776614023</b></p>`,
@@ -1063,7 +1063,9 @@
       closeSheet();
       const shareText = `${t.title || ""} — ${CONFIG.appName}${t.audioUrl ? "\n" + t.audioUrl : ""}`;
       if (navigator.share) navigator.share({ title: t.title || CONFIG.appName, text: shareText, url: t.audioUrl || undefined }).catch(() => {});
-      else { navigator.clipboard?.writeText(shareText).catch(() => {}); openModal("مشاركة", "تم نسخ الرابط.", shareText); }
+      else {
+        try { window.AndroidShare?.shareText?.(shareText); } catch {}
+      }
     });
 
     sheetReadBtn.addEventListener("click", () => {
@@ -1074,22 +1076,20 @@
       openModal(t.title || "نص شعري", `<div class="poem-text">${esc(text)}</div>`, text);
     });
 
-    function openAppShareModal() {
+    function triggerDirectAppShare() {
       const targetUrl = CONFIG.shareUrl || (location.href.startsWith("http") ? location.href : CONFIG.remoteTracksUrl);
       const shareMessage = `${CONFIG.appName} - ${CONFIG.appSubtitle}\n${targetUrl}`;
+      try {
+        if (window.AndroidShare?.shareApp) {
+          window.AndroidShare.shareApp(CONFIG.appName, shareMessage);
+          return;
+        }
+      } catch {}
       if (navigator.share) {
         navigator.share({ title: CONFIG.appName, text: shareMessage, url: targetUrl }).catch(() => {});
         return;
       }
-      const waHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
-      const intentHref = `intent://send?text=${encodeURIComponent(shareMessage)}#Intent;action=android.intent.action.SEND;type=text/plain;end`;
-      openModal("مشاركة التطبيق", `
-        <div class="share-choices">
-          <a class="share-choice-btn" href="${esc(intentHref)}"><span>اختيار تطبيق من الجوال</span><span>📱</span></a>
-          <a class="share-choice-btn" href="${esc(waHref)}" target="_blank" rel="noopener"><span>واتساب</span><span>💬</span></a>
-          <button class="share-choice-btn" type="button" onclick="navigator.clipboard?.writeText('${escJs(shareMessage)}').catch(()=>{});"><span>نسخ الرابط</span><span>📋</span></button>
-        </div>
-      `, shareMessage);
+      location.href = `intent://send?text=${encodeURIComponent(shareMessage)}#Intent;action=android.intent.action.SEND;type=text/plain;end`;
     }
 
     function openSettingsModal() {
@@ -1275,14 +1275,16 @@
       try { audio.pause(); } catch {}
       try { const t = tracks[currentIndex]; if (t) notifyNativePlayer(t, false, 0, 0); } catch {}
       try { if (window.AndroidExit?.performExit) { window.AndroidExit.performExit(); return; } } catch {}
+      try { if (window.AndroidExit?.exitApp) { window.AndroidExit.exitApp(); return; } } catch {}
       try { if (window.Android?.exitApp) { window.Android.exitApp(); return; } } catch {}
+      try { if (window.Android?.finishApp) { window.Android.finishApp(); return; } } catch {}
       try { window.open("", "_self"); window.close(); } catch {}
     }
 
     function openExitConfirmModal() {
       copyPlainText = "";
       document.getElementById("modalTitle").textContent = "تأكيد الخروج";
-      document.getElementById("modalBody").innerHTML = "<p>هل تريد الخروج من التطبيق؟</p>";
+      document.getElementById("modalBody").innerHTML = "<p>هل ترغب في الخروج من تطبيق أبي أسامة سليمان الكندي</p>";
       modalActions.innerHTML = `
         <button class="modal-btn secondary" id="exitCancelBtn" type="button">إلغاء</button>
         <button class="modal-btn danger-btn" id="exitConfirmBtn" type="button">موافق</button>
@@ -1306,14 +1308,13 @@
     document.querySelectorAll(".drawer-item").forEach(item => item.addEventListener("click", () => {
       const act = item.dataset.action;
       toggleDrawer(false);
-      if (act === "favorites") openSection("favorites");
-      else if (act === "bio") openModal("نبذة تعريفية عن الشاعر", CONFIG.bioHtml);
+      if (act === "bio") openModal("نبذة تعريفية عن الشاعر", CONFIG.bioHtml);
       else if (act === "accounts") openModal("الحسابات الرسمية", CONFIG.accountsHtml);
       else if (act === "notifications") openNotificationsView();
       else if (act === "contact") openModal("تواصل معنا", CONFIG.contactHtml);
       else if (act === "aboutApp") openModal("عن التطبيق", CONFIG.aboutAppHtml);
       else if (act === "aboutDev") openModal("عن المطور", CONFIG.aboutDevHtml);
-      else if (act === "share") openAppShareModal();
+      else if (act === "share") triggerDirectAppShare();
       else if (act === "settings") openSettingsModal();
       else if (act === "exit") openExitConfirmModal();
     }));
