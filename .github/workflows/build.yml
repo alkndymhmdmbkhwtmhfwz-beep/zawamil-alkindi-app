@@ -32,6 +32,7 @@ jobs:
         run: |
           set -e
           WORKSPACE_DIR="$PWD"
+          cp "$WORKSPACE_DIR/app/src/main/res/drawable/icon.jpg" /tmp/icon.jpg; 
           rm -rf "$WORKSPACE_DIR/app" "$WORKSPACE_DIR/dist-apk"
 
           npx cordova create "$WORKSPACE_DIR/app" com.alkindi.zawamil "Zawamil Alkindi"
@@ -39,8 +40,8 @@ jobs:
           if [ -f "$WORKSPACE_DIR/index.html" ]; then
             cp "$WORKSPACE_DIR/index.html" "$WORKSPACE_DIR/app/www/index.html"
           fi
-           cp "$WORKSPACE_DIR/app/src/main/res/drawable/icon.jpg" "$WORKSPACE_DIR/app/icon.jpg"
-           cp "$WORKSPACE_DIR/app/src/main/res/drawable/icon.jpg" "$WORKSPACE_DIR/app/www/icon.jpg"
+                     cp /tmp/icon.jpg "$WORKSPACE_DIR/app/icon.jpg"
+                     cp /tmp/icon.jpg "$WORKSPACE_DIR/app/www/icon.jpg"
 
           cat << 'XML' > "$WORKSPACE_DIR/app/config.xml"
           <?xml version='1.0' encoding='utf-8'?>
