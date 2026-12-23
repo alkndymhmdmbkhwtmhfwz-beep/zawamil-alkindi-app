@@ -1,0 +1,66 @@
+=== FILE: src/main/res/drawable/splash_navy_logo.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="#132033" />
+    </item>
+    <item
+        android:width="220dp"
+        android:height="220dp"
+        android:gravity="center">
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/icon" />
+    </item>
+</layer-list>
+
+=== FILE: src/main/res/values/styles.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#132033</item>
+        <item name="android:statusBarColor">#132033</item>
+        <item name="android:navigationBarColor">#132033</item>
+    </style>
+
+    <style name="AppTheme.Launcher" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash_navy_logo</item>
+    </style>
+</resources>
+
+=== FILE: src/main/res/values-v31/themes.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.Launcher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#132033</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/icon</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#132033</item>
+        <item name="android:postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>
+
+=== FILE: src/main/AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.alkindi.zawamil">
+
+    <uses-permission android:name="android:permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/icon"
+        android:label="زوامل أبي أسامة سليمان الكندي"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme.Launcher">
+            <intent-filter>
+                <action android:name="android:intent.action.MAIN" />
+                <category android:name="android:intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+</manifest>
