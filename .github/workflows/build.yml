@@ -24,12 +24,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Cordova and Pillow
-        run: |
-          npm install -g cordova
-          pip install pillow
+      - name: Install Cordova
+        run: npm install -g cordova
 
-      - name: Prepare Cordova app with Navy Splash (#132033)
+      - name: Prepare clean Cordova app
         run: |
           set -e
           rm -rf app
@@ -47,37 +45,11 @@ jobs:
               <content src="index.html" />
               <access origin="*" />
               <preference name="BackgroundColor" value="0xFF132033" />
-              <preference name="SplashScreenBackgroundColor" value="0xFF132033" />
-              <preference name="AndroidWindowSplashScreenBackground" value="#132033" />
           </widget>
           XML
 
           cd app
-          npx cordova platform add android
-
-          ANDROID_MAIN="platforms/android/app/src/main"
-          mkdir -p "$ANDROID_MAIN/res/values" "$ANDROID_MAIN/res/values-v31"
-
-          cat << 'XML' > "$ANDROID_MAIN/res/values/styles.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-                  <item name="android:windowBackground">#132033</item>
-                  <item name="android:statusBarColor">#132033</item>
-                  <item name="android:navigationBarColor">#132033</item>
-              </style>
-          </resources>
-          XML
-
-          cat << 'XML' > "$ANDROID_MAIN/res/values-v31/themes.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="Theme.App.Starting" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-                  <item name="android:windowSplashScreenBackground">#132033</item>
-                  <item name="android:postSplashScreenTheme">@style/AppTheme</item>
-              </style>
-          </resources>
-          XML
+          npx cordova platform add android@13
 
       - name: Build Android APK
         working-directory: app
