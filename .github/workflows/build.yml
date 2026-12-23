@@ -1,92 +1,54 @@
 name: Build APK
-
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
-
+  push:
+    branches: [ main ]
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          node-version: '22'
-
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
-
-      - name: Install Cordova
-        run: npm install -g cordova
-
-      - name: Prepare clean Cordova app
+      - name: Copy files
         run: |
-          set -e
-          WORKSPACE_DIR="$PWD"
-          cp "$WORKSPACE_DIR/app/src/main/res/drawable/icon.jpg" /tmp/icon.jpg; 
-          rm -rf "$WORKSPACE_DIR/app" "$WORKSPACE_DIR/dist-apk"
-
-          npx cordova create "$WORKSPACE_DIR/app" com.alkindi.zawamil "Zawamil Alkindi"
-
-          if [ -f "$WORKSPACE_DIR/index.html" ]; then
-            cp "$WORKSPACE_DIR/index.html" "$WORKSPACE_DIR/app/www/index.html"
-          fi
-                     cp /tmp/icon.jpg "$WORKSPACE_DIR/app/icon.jpg"
-                     cp /tmp/icon.jpg "$WORKSPACE_DIR/app/www/icon.jpg"
-
-          cat << 'XML' > "$WORKSPACE_DIR/app/config.xml"
-          <?xml version='1.0' encoding='utf-8'?>
-          <widget id="com.alkindi.zawamil" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
-              <name>سليمان الكندي</name>
-              <description>تطبيق القصائد والزوامل</description>
-              <content src="index.html" />
-              <icon src="icon.jpg" />
-              <access origin="*" />
-              <preference name="BackgroundColor" value="#132033" />
-          </widget>
+          mkdir -p app/src/main/assets/www
+          cp index.html app/src/main/assets/www/index.html
+          cp icon.jpg app/icon.jpg
+          cp icon.jpg app/src/main/assets/www/icon.jpg
+      - name: Splash color
+        run: |
+          mkdir -p app/src/main/res/values app/src/main/res/drawable
+          cat > app/src/main/res/drawable/splash_bg.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+            <gradient android:startColor="#571A29" android:centerColor="#4B1320" android:endColor="#3F101C" android:angle="270"/>
+          </shape>
           XML
-
-          cd "$WORKSPACE_DIR/app"
-          npx cordova platform add android@latest
-
-      - name: Build Android APK
+          cat > app/src/main/res/values/splash.xml <<'XML'
+          <resources>
+            <style name="SplashTheme" parent="android:Theme.Material.NoActionBar">
+              <item name="android:windowBackground">@drawable/splash_bg</item>
+              <item name="android:statusBarColor">#571A29</item>
+              <item name="android:navigationBarColor">#3F101C</item>
+            </style>
+          </resources>
+          XML
+          sed -i 's|android:theme="@style/[^"]*"|android:theme="@style/SplashTheme"|' app/src/main/AndroidManifest.xml
+      - name: Universal APK
         run: |
-          set -e
-          WORKSPACE_DIR="$PWD"
-          cd "$WORKSPACE_DIR/app"
-
-          set +e
-          npx cordova build android --debug -- --stacktrace 2>&1 | tee /tmp/gradle.log
-          BUILD_STATUS=${PIPESTATUS[0]}
-          set -e
-
-          if [ "$BUILD_STATUS" -ne 0 ]; then
-            echo "=== LAST 60 LINES OF GRADLE LOG ==="
-            tail -n 60 /tmp/gradle.log
-            exit 1
-          fi
-
-      - name: Collect APK files
+          sed -i -E 's/compileSdk(Version)?[ =]+[0-9]+/compileSdk 35/' app/build.gradle* || true
+          sed -i -E 's/targetSdk(Version)?[ =]+[0-9]+/targetSdk 35/' app/build.gradle* || true
+          sed -i -E 's/minSdk(Version)?[ =]+[0-9]+/minSdk 21/' app/build.gradle* || true
+          sed -i '/abiFilters/d' app/build.gradle* || true
+          grep -nE 'Sdk' app/build.gradle*
+      - name: Build
         run: |
-          set -e
-          WORKSPACE_DIR="$PWD"
-          mkdir -p "$WORKSPACE_DIR/dist-apk"
-
-          find "$WORKSPACE_DIR/app/platforms/android" -type f -name "*.apk" -exec cp -v {} "$WORKSPACE_DIR/dist-apk/" \;
-          ls -la "$WORKSPACE_DIR/dist-apk"
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
         with:
-          name: zawamil-alkindi-apk
-          path: dist-apk/*.apk
-          if-no-files-found: error
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
