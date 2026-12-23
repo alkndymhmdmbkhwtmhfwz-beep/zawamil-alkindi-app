@@ -2,59 +2,208 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - uses: actions/setup-java@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - run: npm install -g cordova
-      - run: pip install pillow
-      - name: Build Release
+
+      - name: Install Cordova and Pillow
         run: |
-          cp app/src/main/res/drawable/icon.jpg /tmp/icon.jpg
+          npm install -g cordova
+          pip install pillow
+
+      - name: Prepare Cordova app with Navy Splash (#132033)
+        run: |
+          set -e
+          ICON_SRC=""
+          for candidate in \
+            "app/src/main/res/drawable/icon.jpg" \
+            "app/src/main/res/drawable/icon.png" \
+            "src/main/res/drawable/icon.jpg" \
+            "src/main/res/drawable/icon.png" \
+            "icon.jpg" \
+            "icon.png"
+          do
+            if [ -f "$candidate" ]; then
+              ICON_SRC="$candidate"
+              break
+            fi
+          done
+
+          if [ -n "$ICON_SRC" ]; then
+            cp "$ICON_SRC" /tmp/source_icon
+          fi
+
           rm -rf app
-          npx cordova create app com.sulaimankindi.app SulaimanAlkindi
-          cp index.html app/www/index.html
-          sed -i 's|logoUrl:.*|logoUrl: "icon.png",|' app/www/index.html
-          sed -i '/style.setProperty/d' app/www/index.html
-          sed -i 's|<img id="splashLogoImg"|<img src="icon.png" style="display:block" id="splashLogoImg"|; s|<img id="drawerLogoImg"|<img src="icon.png" style="display:block" id="drawerLogoImg"|; s|id="splashLogoFallback"|id="splashLogoFallback" style="display:none"|; s|id="drawerLogoFallback"|id="drawerLogoFallback" style="display:none"|' app/www/index.html
-          python3 -c "from PIL import Image; im=Image.open('/tmp/icon.jpg').convert('RGB'); s=min(im.size); icon=im.crop(((im.width-s)//2,(im.height-s)//2,(im.width+s)//2,(im.height+s)//2)); icon.resize((512,512)).save('app/www/icon.png'); Image.new('RGB',(1080,1920),(19,32,51)).save('app/www/splash.png')"
-          sed -i 's|<name>.*</name>|<name>سليمان الكندي</name>|' app/config.xml
-          sed -i 's|</widget>|<icon src="www/icon.png" /><splash src="www/splash.png" /><preference name="SplashScreen" value="screen" /><preference name="SplashScreenDelay" value="0" /><preference name="FadeSplashScreenDuration" value="0" /></widget>|' app/config.xml
+          npx cordova create app com.alkindi.zawamil "زوامل أبي أسامة سليمان الكندي"
+
+          if [ -f "index.html" ]; then
+            cp index.html app/www/index.html
+          fi
+
+          python3 - << 'PY'
+          import os
+          from PIL import Image, ImageOps
+
+          navy = (19, 32, 51, 255)
+          src_path = "/tmp/source_icon"
+
+          os.makedirs("app/res/screen/android", exist_ok=True)
+          os.makedirs("app/res/icon/android", exist_ok=True)
+
+          if os.path.exists(src_path):
+              base = Image.open(src_path).convert("RGBA")
+
+              # أيقونات Launcher
+              icon_sizes = {
+                  "mdpi": 48,
+                  "hdpi": 72,
+                  "xhdpi": 96,
+                  "xxhdpi": 144,
+                  "xxxhdpi": 192,
+              }
+              for density, size in icon_sizes.items():
+                  out_dir = f"app/res/icon/android"
+                  resized = base.resize((size, size), Image.Resampling.LANCZOS)
+                  resized.save(os.path.join(out_dir, f"ic_launcher_{density}.png"))
+
+              # شاشة بداية كحلية #132033 مع الشعار في المنتصف
+              splash = Image.new("RGBA", (1080, 1920), navy)
+              logo = base.copy()
+              logo.thumbnail((620, 620), Image.Resampling.LANCZOS)
+              x = (splash.width - logo.width) // 2
+              y = (splash.height - logo.height) // 2
+              splash.paste(logo, (x, y), logo)
+              splash.convert("RGB").save("app/res/screen/android/splash.png")
+
+              # أيقونة مربعة لـ Android 12+ Splash Icon
+              splash_icon = Image.new("RGBA", (512, 512), navy)
+              logo_small = base.copy()
+              logo_small.thumbnail((340, 340), Image.Resampling.LANCZOS)
+              sx = (512 - logo_small.width) // 2
+              sy = (512 - logo_small.height) // 2
+              splash_icon.paste(logo_small, (sx, sy), logo_small)
+              splash_icon.convert("RGB").save("app/res/screen/android/splash_icon.png")
+          else:
+              splash = Image.new("RGB", (1080, 1920), (19, 32, 51))
+              splash.save("app/res/screen/android/splash.png")
+              splash_icon = Image.new("RGB", (512, 512), (19, 32, 51))
+              splash_icon.save("app/res/screen/android/splash_icon.png")
+          PY
+
+          cat << 'XML' > app/config.xml
+          <?xml version='1.0' encoding='utf-8'?>
+          <widget id="com.alkindi.zawamil" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
+              <name>زوامل أبي أسامة سليمان الكندي</name>
+              <description>تطبيق القصائد والزوامل</description>
+              <content src="index.html" />
+              <access origin="*" />
+              <preference name="DisallowOverscroll" value="true" />
+              <preference name="BackgroundColor" value="0xFF132033" />
+              <preference name="SplashScreenBackgroundColor" value="0xFF132033" />
+              <preference name="AndroidWindowSplashScreenBackground" value="#132033" />
+              <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/screen/android/splash_icon.png" />
+              <preference name="SplashMaintainAspectRatio" value="true" />
+              <preference name="ShowSplashScreenSpinner" value="false" />
+              <platform name="android">
+                  <resource-file src="res/screen/android/splash.png" target="app/src/main/res/drawable/splash_navy.png" />
+                  <resource-file src="res/screen/android/splash_icon.png" target="app/src/main/res/drawable/splash_icon.png" />
+              </platform>
+          </widget>
+          XML
+
           cd app
           npx cordova platform add android
-          cd ..
-          rm -rf app/platforms/android/app/src/main/res/mipmap-anydpi-v26
-          python3 << 'PY'
-          from PIL import Image
-          import glob, os
-          icon = Image.open('app/www/icon.png')
-          splash = Image.open('app/www/splash.png')
-          sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
-          for f in glob.glob('app/platforms/android/app/src/main/res/**/*.png', recursive=True):
-              name = os.path.basename(f).lower()
-              if 'ic_launcher' in name:
-                  size = next((v for k,v in sizes.items() if k in f), 192)
-                  icon.resize((size,size)).save(f)
-              elif 'screen' in name or 'splash' in name or 'cdv' in name:
-                  splash.resize(Image.open(f).size).save(f)
+
+          ANDROID_MAIN="platforms/android/app/src/main"
+          mkdir -p "$ANDROID_MAIN/res/drawable" "$ANDROID_MAIN/res/values" "$ANDROID_MAIN/res/values-v31"
+
+          cp ../app/res/screen/android/splash.png "$ANDROID_MAIN/res/drawable/splash_navy.png"
+          cp ../app/res/screen/android/splash_icon.png "$ANDROID_MAIN/res/drawable/splash_icon.png"
+
+          cat << 'XML' > "$ANDROID_MAIN/res/drawable/splash_navy_logo.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item>
+                  <color android:color="#132033" />
+              </item>
+              <item android:gravity="center">
+                  <bitmap
+                      android:gravity="center"
+                      android:src="@drawable/splash_icon" />
+              </item>
+          </layer-list>
+          XML
+
+          cat << 'XML' > "$ANDROID_MAIN/res/values/styles.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">#132033</item>
+                  <item name="android:statusBarColor">#132033</item>
+                  <item name="android:navigationBarColor">#132033</item>
+              </style>
+              <style name="AppTheme.Launcher" parent="AppTheme">
+                  <item name="android:windowBackground">@drawable/splash_navy_logo</item>
+              </style>
+          </resources>
+          XML
+
+          cat << 'XML' > "$ANDROID_MAIN/res/values-v31/themes.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.Launcher" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowSplashScreenBackground">#132033</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">#132033</item>
+                  <item name="android:postSplashScreenTheme">@style/AppTheme</item>
+              </style>
+          </resources>
+          XML
+
+          python3 - << 'PY'
+          path = "platforms/android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+
+          content = content.replace(
+              'android:theme="@style/AppTheme"',
+              'android:theme="@style/AppTheme.Launcher"'
+          )
+          if 'android:theme=' not in content:
+              content = content.replace(
+                  '<activity ',
+                  '<activity android:theme="@style/AppTheme.Launcher" ',
+                  1
+              )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
           PY
-          keytool -genkeypair -v -keystore release.keystore -alias sulaiman -keyalg RSA -keysize 2048 -validity 10000 -storepass Alkindi2026 -keypass Alkindi2026 -dname "CN=Sulaiman Alkindi, O=Alkindi, C=YE"
-          cd app
-          npx cordova build android --release -- --keystore=../release.keystore --storePassword=Alkindi2026 --alias=sulaiman --password=Alkindi2026 --packageType=apk
-      - uses: actions/upload-artifact@v4
+
+      - name: Build Android APK
+        working-directory: app
+        run: npx cordova build android --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: SulaimanAlkindi-Release
-          path: |
-            app/platforms/android/app/build/outputs/apk/release/app-release.apk
-            release.keystore
+          name: سليمان الكندي - APK
+          path: app/platforms/android/app/build/outputs/apk/release/*.apk
