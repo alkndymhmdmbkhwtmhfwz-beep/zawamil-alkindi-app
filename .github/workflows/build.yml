@@ -30,7 +30,7 @@ jobs:
       - name: Prepare clean Cordova app
         run: |
           set -e
-          rm -rf app
+          rm -rf app dist-apk
           npx cordova create app com.alkindi.zawamil "Zawamil Alkindi"
 
           if [ -f "index.html" ]; then
@@ -63,8 +63,16 @@ jobs:
             exit 1
           }
 
+      - name: Collect APK files
+        run: |
+          set -e
+          mkdir -p dist-apk
+          find . -type f -name "*.apk" -print
+          find . -type f -name "*.apk" -exec cp -v {} dist-apk/ \;
+          ls -la dist-apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: سليمان الكندي - APK
-          path: app/platforms/android/app/build/outputs/apk/debug/*.apk
+          name: zawamil-alkindi-apk
+          path: dist-apk/*.apk
