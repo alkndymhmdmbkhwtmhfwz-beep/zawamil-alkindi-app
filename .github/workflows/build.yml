@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,7 +20,7 @@ jobs:
           node-version: '20'
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -30,14 +31,16 @@ jobs:
       - name: Prepare clean Cordova app
         run: |
           set -e
-          rm -rf app dist-apk
-          npx cordova create app com.alkindi.zawamil "Zawamil Alkindi"
+          WORKSPACE_DIR="$PWD"
+          rm -rf "$WORKSPACE_DIR/app" "$WORKSPACE_DIR/dist-apk"
 
-          if [ -f "index.html" ]; then
-            cp index.html app/www/index.html
+          npx cordova create "$WORKSPACE_DIR/app" com.alkindi.zawamil "Zawamil Alkindi"
+
+          if [ -f "$WORKSPACE_DIR/index.html" ]; then
+            cp "$WORKSPACE_DIR/index.html" "$WORKSPACE_DIR/app/www/index.html"
           fi
 
-          cat << 'XML' > app/config.xml
+          cat << 'XML' > "$WORKSPACE_DIR/app/config.xml"
           <?xml version='1.0' encoding='utf-8'?>
           <widget id="com.alkindi.zawamil" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
               <name>Zawamil Alkindi</name>
@@ -48,31 +51,45 @@ jobs:
           </widget>
           XML
 
-          cd app
+          cd "$WORKSPACE_DIR/app"
           npx cordova platform add android@13
 
       - name: Build Android APK
         run: |
           set -e
-          pwd
-          ls -la
-          cd app
-          npx cordova build android --debug -- --stacktrace | tee /tmp/gradle.log || {
+          WORKSPACE_DIR="$PWD"
+          cd "$WORKSPACE_DIR/app"
+
+          set +e
+          npx cordova build android --debug -- --stacktrace 2>&1 | tee /tmp/gradle.log
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$BUILD_STATUS" -ne 0 ]; then
             echo "=== LAST GRADLE ERRORS ==="
-            grep -nE "FAILURE:|Execution failed|Caused by:|error:|AAPT:|What went wrong" /tmp/gradle.log | tail -n 40 || tail -n 40 /tmp/gradle.log
+            grep -nE "FAILURE:|Execution failed|Caused by:|error:|AAPT:|What went wrong" /tmp/gradle.log | tail -n 40 || tail -n 50 /tmp/gradle.log
             exit 1
-          }
+          fi
 
       - name: Collect APK files
         run: |
           set -e
-          mkdir -p dist-apk
-          find . -type f -name "*.apk" -print
-          find . -type f -name "*.apk" -exec cp -v {} dist-apk/ \;
-          ls -la dist-apk
+          WORKSPACE_DIR="$PWD"
+          mkdir -p "$WORKSPACE_DIR/dist-apk"
+
+          find "$WORKSPACE_DIR/app/platforms/android" -type f -name "*.apk" -exec cp -v {} "$WORKSPACE_DIR/dist-apk/" \;
+          ls -la "$WORKSPACE_DIR/dist-apk"
+
+          APK_COUNT=$(find "$WORKSPACE_DIR/dist-apk" -maxdepth 1 -type f -name "*.apk" | wc -l)
+          if [ "$APK_COUNT" -eq 0 ]; then
+            echo "ERROR: No APK files were produced!"
+            find "$WORKSPACE_DIR/app/platforms/android" -maxdepth 6 -print
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: zawamil-alkindi-apk
           path: dist-apk/*.apk
+          if-no-files-found: error
