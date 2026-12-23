@@ -3,456 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>زوامل أبي أسامة سليمان الكندي</title>
+  <title>ديوان أبي أسامة سليمان الكندي</title>
   <style>
-    :root {
-      --bg: #FAF6F2;
-      --card: #FFFFFF;
-      --card-soft: #F3ECE4;
-      --accent: #6A182B;
-      --accent-dark: #3E0E1A;
-      --gold: #C59B5F;
-      --text: #24171B;
-      --muted: #6E5B61;
-      --border: rgba(106, 24, 43, 0.14);
+    :root{
+      --bg:#FAF6F2;--surface:#FFFFFF;--surface-soft:#F3ECE4;
+      --primary:#6A182B;--primary-dark:#3E0E1A;--gold:#C59B5F;
+      --text:#24171B;--muted:#6E5B61;--border:rgba(106,24,43,.14);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; min-height: 100%;
-      background: var(--bg); color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      direction: rtl;
-    }
-    .app-container {
-      max-width: 760px; margin: 0 auto; padding: 18px 14px 42px;
-      display: flex; flex-direction: column; gap: 16px;
-    }
-    .header {
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      color: #FFFFFF; border-radius: 18px; padding: 20px 18px; text-align: center;
-      box-shadow: 0 8px 22px rgba(62, 14, 26, 0.18);
-      border: 1px solid rgba(197, 155, 95, 0.35);
-    }
-    .header h1 { margin: 0 0 6px; font-size: 1.28rem; color: #FFF7EC; }
-    .header p { margin: 0; font-size: 0.92rem; color: #EAD8C3; }
-    .swipe-section, .pager-card, .archive-card, .dev-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px;
-      box-shadow: 0 4px 14px rgba(62, 14, 26, 0.05);
-    }
-    .section-title { font-size: 1.08rem; color: var(--accent); margin: 0 0 12px; font-weight: 700; }
-    .swipe-label {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.9rem; color: var(--muted); margin-bottom: 10px;
-    }
-    .swipe-track {
-      position: relative; width: 100%; height: 58px; border-radius: 999px;
-      background: var(--card-soft); border: 1px solid rgba(106, 24, 43, 0.25);
-      direction: rtl; overflow: hidden; user-select: none; -webkit-user-select: none;
-      touch-action: pan-y;
-    }
-    .swipe-hint {
-      position: absolute; inset: 0; display: flex; align-items: center;
-      justify-content: center; font-size: 0.9rem; color: var(--muted); pointer-events: none;
-    }
-    .swipe-thumb {
-      position: absolute; top: 4px; right: 4px; width: 96px; height: 48px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      color: #FFFFFF; font-weight: 700; font-size: 0.92rem;
-      display: flex; align-items: center; justify-content: center;
-      will-change: transform; touch-action: none; cursor: grab;
-      box-shadow: 0 4px 12px rgba(62, 14, 26, 0.25);
-      border: 1px solid rgba(197, 155, 95, 0.55);
-    }
-    .swipe-thumb:active { cursor: grabbing; }
-    .status-box { margin-top: 10px; font-size: 0.88rem; color: var(--muted); min-height: 22px; }
-    .pager-card {
-      min-height: 200px; display: flex; flex-direction: column;
-      justify-content: space-between; touch-action: pan-y;
-      user-select: none; -webkit-user-select: none;
-    }
-    .page-body { line-height: 1.95; font-size: 1rem; margin: 0; white-space: pre-line; color: var(--text); }
-    .pager-footer {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 18px; gap: 10px; color: var(--muted); font-size: 0.9rem;
-    }
-    .btn {
-      background: var(--card-soft); color: var(--accent-dark);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 14px; font-size: 0.88rem; font-weight: 600;
-      font-family: inherit; cursor: pointer;
-    }
-    .btn.primary {
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      color: #FFFFFF; border-color: var(--accent-dark); font-weight: 700;
-    }
-    .btn:active { transform: scale(0.98); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .search-input, .select-input, .text-input, .textarea-input {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 0.92rem; font-family: inherit;
-    }
-    .search-input:focus, .select-input:focus, .text-input:focus, .textarea-input:focus {
-      outline: 2px solid rgba(106, 24, 43, 0.25); border-color: var(--accent);
-    }
-    .search-row { display: grid; grid-template-columns: 1fr 175px; gap: 8px; margin-bottom: 12px; }
-    .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .chip {
-      background: var(--card-soft); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 13px; font-size: 0.84rem;
-      font-family: inherit; cursor: pointer;
-    }
-    .chip.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); font-weight: 700; }
-    .archive-list { display: flex; flex-direction: column; gap: 12px; }
-    .archive-item {
-      background: var(--card-soft); border: 1px solid var(--border);
-      border-right: 4px solid var(--gold); border-radius: 14px; padding: 14px;
-    }
-    .archive-meta {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
-      font-size: 0.82rem; color: var(--muted);
-    }
-    .archive-badge {
-      background: rgba(106, 24, 43, 0.12); color: var(--accent);
-      padding: 3px 10px; border-radius: 999px; font-weight: 700;
-    }
-    .archive-title { margin: 0 0 6px; font-size: 1.02rem; color: var(--accent-dark); }
-    .archive-body {
-      margin: 0 0 12px; line-height: 2; font-size: 0.96rem;
-      white-space: pre-line; color: var(--text);
-    }
-    .archive-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .add-box {
-      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .textarea-input { min-height: 105px; resize: vertical; line-height: 1.85; }
-    .toast { margin-top: 6px; font-size: 0.88rem; color: var(--accent); font-weight: 600; min-height: 20px; }
-    audio { width: 100%; margin-bottom: 12px; }
-    .dev-intro { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
-    .dev-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .dev-skill {
-      background: var(--card-soft); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; font-size: 0.92rem;
-      color: var(--accent-dark); font-weight: 600; text-align: center;
-    }
-    @media (max-width: 560px) {
-      .search-row { grid-template-columns: 1fr; }
-      .dev-skills { grid-template-columns: 1fr; }
-    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);
+      font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+    .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+      padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--border)}
+    .icon-btn{width:46px;height:46px;flex:0 0 46px;border-radius:999px;
+      border:1px solid rgba(197,155,95,.45);
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary));
+      color:#FFF7EC;font-size:1.15rem;display:grid;place-items:center;cursor:pointer;
+      box-shadow:0 4px 12px rgba(62,14,26,.16)}
+    .search-pill{flex:1;height:46px;border-radius:999px;
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary));
+      border:1px solid rgba(197,155,95,.45);display:flex;align-items:center;
+      padding:0 14px;gap:8px;box-shadow:0 4px 12px rgba(62,14,26,.16)}
+    .search-pill input{width:100%;border:0;outline:0;background:transparent;color:#fff;
+      font-size:.95rem;font-family:inherit}
+    .search-pill input::placeholder{color:rgba(255,247,236,.85)}
+    .main-wrap{max-width:780px;margin:0 auto;padding:14px 14px 44px}
+    .featured-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+      padding-bottom:6px;scrollbar-width:none}
+    .featured-carousel::-webkit-scrollbar{display:none}
+    .featured-card{flex:0 0 92%;scroll-snap-align:center;
+      background:linear-gradient(145deg,var(--primary-dark),var(--primary));color:#fff;
+      border-radius:22px;padding:18px 20px;min-height:175px;display:flex;
+      flex-direction:column;justify-content:space-between;
+      border:1px solid rgba(197,155,95,.35);box-shadow:0 10px 24px rgba(62,14,26,.18);cursor:pointer}
+    .featured-tag{align-self:flex-start;background:rgba(197,155,95,.22);color:#F7E3BE;
+      border:1px solid rgba(197,155,95,.45);border-radius:999px;padding:4px 12px;
+      font-size:.82rem;font-weight:700}
+    .featured-title{margin:12px 0 6px;font-size:1.25rem;line-height:1.45;color:#fff}
+    .featured-sub{margin:0;font-size:.9rem;color:#EAD8C3;line-height:1.6}
+    .dots{display:flex;justify-content:center;align-items:center;gap:6px;margin:12px 0 18px}
+    .dot{width:8px;height:8px;border-radius:999px;background:rgba(106,24,43,.22);transition:all .2s}
+    .dot.active{width:26px;background:var(--gold)}
+    .sections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .section-tile{background:linear-gradient(155deg,var(--primary-dark),var(--primary));
+      border-radius:24px;padding:20px 16px;min-height:185px;display:flex;flex-direction:column;
+      align-items:center;justify-content:space-between;text-align:center;cursor:pointer;
+      border:1px solid rgba(197,155,95,.32);box-shadow:0 8px 20px rgba(62,14,26,.14);
+      transition:transform .15s}
+    .section-tile:active{transform:scale(.97)}
+    .tile-icon-box{position:relative;width:76px;height:76px;border-radius:20px;
+      background:rgba(255,247,236,.12);border:1px solid rgba(197,155,95,.35);
+      display:grid;place-items:center;font-size:2.1rem}
+    .tile-badge{position:absolute;bottom:-6px;left:-6px;width:28px;height:28px;border-radius:999px;
+      background:var(--gold);color:var(--primary-dark);font-size:.85rem;font-weight:800;
+      display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+    .tile-name{margin:12px 0 2px;font-size:1.15rem;font-weight:800;color:#fff}
+    .tile-count{margin:0;font-size:.9rem;color:#EAD8C3;direction:ltr;unicode-bidi:isolate}
+    .panel{display:none;background:var(--surface);border:1px solid var(--border);
+      border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(62,14,26,.06)}
+    .panel.active{display:block}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .panel-title{margin:0;font-size:1.15rem;color:var(--primary)}
+    .btn{background:var(--surface-soft);color:var(--primary-dark);border:1px solid var(--border);
+      border-radius:10px;padding:8px 13px;font-size:.86rem;font-weight:700;
+      font-family:inherit;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,var(--primary-dark),var(--primary));
+      color:#fff;border-color:var(--primary-dark)}
+    .items-list{display:flex;flex-direction:column;gap:12px}
+    .item-card{background:var(--surface-soft);border:1px solid var(--border);
+      border-right:4px solid var(--gold);border-radius:14px;padding:14px}
+    .item-meta{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;
+      color:var(--muted);margin-bottom:6px}
+    .item-title{margin:0 0 6px;font-size:1.02rem;color:var(--primary-dark)}
+    .item-body{margin:0 0 12px;line-height:2;white-space:pre-line;font-size:.96rem}
+    .item-actions{display:flex;gap:8px;flex-wrap:wrap}
+    audio{width:100%;margin-bottom:12px}
+    .add-form{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);
+      display:flex;flex-direction:column;gap:10px}
+    .input,.textarea,.select{width:100%;background:var(--bg);color:var(--text);
+      border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+      font-family:inherit;font-size:.92rem}
+    .textarea{min-height:105px;resize:vertical;line-height:1.85}
+    .toast{min-height:20px;font-size:.86rem;color:var(--primary);font-weight:700}
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(20,7,11,.55);z-index:50;display:none}
+    .drawer-backdrop.open{display:block}
+    .drawer{position:fixed;top:0;right:-310px;width:300px;max-width:85vw;height:100%;
+      background:var(--bg);z-index:60;transition:right .25s;display:flex;flex-direction:column;
+      box-shadow:-8px 0 28px rgba(0,0,0,.25)}
+    .drawer.open{right:0}
+    .drawer-head{background:linear-gradient(145deg,var(--primary-dark),var(--primary));
+      color:#fff;padding:24px 18px;text-align:center;border-bottom:2px solid var(--gold)}
+    .drawer-head h3{margin:8px 0 4px;font-size:1.1rem}
+    .drawer-head p{margin:0;font-size:.85rem;color:#EAD8C3}
+    .drawer-body{padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .drawer-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+      padding:12px 14px;text-align:right;font-size:.94rem;font-weight:700;
+      color:var(--primary-dark);font-family:inherit;cursor:pointer}
+    .dev-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+      padding:14px;font-size:.9rem;line-height:1.8}
   </style>
 </head>
 <body>
-  <main class="app-container">
-    <section class="header">
-      <h1>ديوان الكندي — للقصائد والزوامل</h1>
-      <p>اسحب من اليسار إلى اليمين لتحريك الحبة والانتقال جهة اليسار</p>
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
+    <div class="search-pill">
+      <span>🔍</span>
+      <input id="globalSearch" type="search" placeholder="أبي أسامة سليمان الكندي" />
+    </div>
+    <button class="icon-btn" id="homeBtn" type="button" aria-label="الرئيسية">🔔</button>
+  </header>
+
+  <main class="main-wrap">
+    <section id="homeView">
+      <div class="featured-carousel" id="featuredCarousel"></div>
+      <div class="dots" id="featuredDots"></div>
+      <div class="sections-grid" id="sectionsGrid"></div>
     </section>
 
-    <section class="swipe-section">
-      <div class="swipe-label">
-        <span>شريط السحب</span>
-        <span id="swipePercent">0%</span>
+    <section class="panel" id="detailPanel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="panelTitle">القسم</h2>
+        <button class="btn" id="backHomeBtn" type="button">العودة للرئيسية</button>
       </div>
-      <div class="swipe-track" id="swipeTrack" aria-label="شريط سحب">
-        <span class="swipe-hint">← اسحب من اليسار إلى اليمين</span>
-        <div class="swipe-thumb" id="swipeThumb">الحبة</div>
-      </div>
-      <div class="status-box" id="swipeStatus">الحالة: في البداية (يمين)</div>
-    </section>
-
-    <section class="pager-card" id="pagerCard">
-      <div>
-        <h2 class="section-title" id="pageTitle">القصيدة الأولى</h2>
-        <p class="page-body" id="pageBody">نص الزامل أو القصيدة يظهر هنا، ويمكنك التقليب بالسحب أو بالأزرار.</p>
-      </div>
-      <div class="pager-footer">
-        <button class="btn" id="prevBtn" type="button">السابق</button>
-        <span id="pageCounter">1 / 3</span>
-        <button class="btn" id="nextBtn" type="button">التالي</button>
-      </div>
-    </section>
-
-    <section class="archive-card" id="archiveSection">
-      <h2 class="section-title">الزوامل والقصائد والمراثي والمقتطفات والشعر المكتوب</h2>
-      <div class="search-row">
-        <input class="search-input" id="archiveSearch" type="search" placeholder="ابحث في الزوامل، القصائد، المراثي، المقتطفات، أو الشعر..." />
-        <select class="select-input" id="archiveSort" aria-label="ترتيب المواد">
-          <option value="default">الترتيب الافتراضي</option>
-          <option value="newest">الأحدث أولاً</option>
+      <div class="items-list" id="panelList"></div>
+      <form class="add-form" id="addItemForm">
+        <h3 class="panel-title" style="font-size:1rem;">إضافة مادة جديدة</h3>
+        <input class="input" id="itemTitle" type="text" placeholder="العنوان" required />
+        <select class="select" id="itemType">
+          <option value="الزوامل">الزوامل</option>
+          <option value="القصائد">القصائد</option>
+          <option value="المراثي">المراثي</option>
+          <option value="المقتطفات">المقتطفات</option>
+          <option value="الشعر المكتوب">الشعر المكتوب</option>
         </select>
-      </div>
-      <div class="filter-chips" id="archiveChips">
-        <button class="chip active" data-type="الكل" type="button">الكل</button>
-        <button class="chip" data-type="زوامل" type="button">زوامل</button>
-        <button class="chip" data-type="قصائد" type="button">قصائد</button>
-        <button class="chip" data-type="مراثي" type="button">مراثي</button>
-        <button class="chip" data-type="مقتطفات" type="button">مقتطفات</button>
-        <button class="chip" data-type="شعر مكتوب" type="button">شعر مكتوب</button>
-      </div>
-      <div class="archive-list" id="archiveList"></div>
-      <div class="toolbar">
-        <button class="btn" id="archiveExportBtn" type="button">تصدير JSON</button>
-        <button class="btn" id="archiveResetBtn" type="button">استعادة الافتراضي</button>
-      </div>
-      <form class="add-box" id="archiveForm">
-        <h3 class="section-title" style="font-size:0.98rem;margin:0;">إضافة مادة جديدة</h3>
-        <input class="text-input" id="archiveTitle" type="text" placeholder="العنوان (مثال: زامل ترحيبي / مرثية / قصيدة)" required />
-        <select class="select-input" id="archiveType">
-          <option value="زوامل">زوامل</option>
-          <option value="قصائد">قصائد</option>
-          <option value="مراثي">مراثي</option>
-          <option value="مقتطفات">مقتطفات</option>
-          <option value="شعر مكتوب">شعر مكتوب</option>
-        </select>
-        <input class="text-input" id="archiveMeterOrNote" type="text" placeholder="ملاحظة أو بحر/مناسبة (اختياري)" />
-        <textarea class="textarea-input" id="archiveBody" placeholder="اكتب النص الكامل أو الأبيات هنا..." required></textarea>
-        <button class="btn primary" type="submit">حفظ المادة</button>
-        <div class="toast" id="archiveToast"></div>
+        <input class="input" id="itemMeta" type="text" placeholder="ملاحظة أو مناسبة (اختياري)" />
+        <textarea class="textarea" id="itemBody" placeholder="اكتب النص أو الأبيات..." required></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" type="submit">حفظ المادة</button>
+          <button class="btn" id="exportBtn" type="button">تصدير JSON</button>
+        </div>
+        <div class="toast" id="panelToast"></div>
       </form>
-    </section>
-
-    <section class="dev-card" id="aboutDeveloper">
-      <h2 class="section-title">عن المطور</h2>
-      <p class="dev-intro">أبو العمران الكندي — عمل متنوع يجمع بين الإبداع الرقمي والتحرير العلمي:</p>
-      <div class="dev-skills">
-        <div class="dev-skill">مصمم مقاطع صوتية</div>
-        <div class="dev-skill">مصمم مقاطع فيديو</div>
-        <div class="dev-skill">كتابة بحوث وتنسيقها</div>
-        <div class="dev-skill">صنع تطبيقات</div>
-      </div>
     </section>
   </main>
 
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div style="font-size:2rem;">📜</div>
+      <h3>ديوان الكندي</h3>
+      <p>أبو أسامة سليمان الكندي</p>
+    </div>
+    <div class="drawer-body">
+      <button class="drawer-item" data-open="الكل" type="button">كل المواد</button>
+      <button class="drawer-item" data-open="الزوامل" type="button">الزوامل</button>
+      <button class="drawer-item" data-open="القصائد" type="button">القصائد</button>
+      <button class="drawer-item" data-open="المراثي" type="button">المراثي</button>
+      <button class="drawer-item" data-open="المقتطفات" type="button">المقتطفات</button>
+      <button class="drawer-item" data-open="الشعر المكتوب" type="button">الشعر المكتوب</button>
+      <button class="drawer-item" id="drawerExportBtn" type="button">نسخ نسخة احتياطية JSON</button>
+      <div class="dev-box">
+        <strong>عن المطور:</strong><br />
+        أبو العمران الكندي — مصمم مقاطع صوتية وفيديو، كاتب ومنسق بحوث، وصانع تطبيقات.
+      </div>
+    </div>
+  </aside>
+
   <script>
     (() => {
-      const track = document.getElementById('swipeTrack');
-      const thumb = document.getElementById('swipeThumb');
-      const percentEl = document.getElementById('swipePercent');
-      const statusEl = document.getElementById('swipeStatus');
-      let dragging = false, startX = 0, currentOffset = 0;
-
-      const getMinOffset = () => {
-        const usable = track.clientWidth - thumb.offsetWidth - 8;
-        return usable > 0 ? -usable : 0;
-      };
-      const renderThumb = (offset, animate = false) => {
-        const minOffset = getMinOffset();
-        const clamped = Math.max(minOffset, Math.min(0, offset));
-        currentOffset = clamped;
-        thumb.style.transition = animate ? 'transform 0.22s ease' : 'none';
-        thumb.style.transform = `translateX(${clamped}px)`;
-        const ratio = minOffset === 0 ? 0 : Math.round((Math.abs(clamped) / Math.abs(minOffset)) * 100);
-        percentEl.textContent = `${ratio}%`;
-        statusEl.textContent = ratio >= 85 ? 'الحالة: وصلت جهة اليسار'
-          : ratio > 0 ? 'الحالة: تتحرك جهة اليسار' : 'الحالة: في البداية (يمين)';
-      };
-      thumb.addEventListener('pointerdown', (e) => {
-        dragging = true; startX = e.clientX; thumb.setPointerCapture(e.pointerId);
-      });
-      thumb.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX; startX = e.clientX;
-        renderThumb(currentOffset - dx, false);
-      });
-      const endThumbDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        if (e && thumb.hasPointerCapture && thumb.hasPointerCapture(e.pointerId)) {
-          thumb.releasePointerCapture(e.pointerId);
-        }
-        const minOffset = getMinOffset();
-        if (currentOffset <= minOffset * 0.6) { renderThumb(minOffset, true); goToPage(pageIndex + 1); }
-        else renderThumb(0, true);
-      };
-      thumb.addEventListener('pointerup', endThumbDrag);
-      thumb.addEventListener('pointercancel', endThumbDrag);
-
-      const pages = [
-        { title: 'القصيدة الأولى', body: 'مطلع الزامل الأول — اسحب من اليسار إلى اليمين للانتقال إلى الصفحة التالية.' },
-        { title: 'القصيدة الثانية', body: 'مطلع الزامل الثاني — تم ضبط الاتجاه ليتوافق مع حركة الحبة جهة اليسار.' },
-        { title: 'القصيدة الثالثة', body: 'نهاية القائمة — يمكنك العودة عبر زر السابق أو إعادة ضبط الحبة.' }
+      const STORAGE_KEY = 'alkindi_diwan_v2';
+      const SECTIONS = [
+        { name:'الزوامل', icon:'🎙️', badge:'♪', unit:'مقطع' },
+        { name:'القصائد', icon:'📜', badge:'✦', unit:'مقطع' },
+        { name:'المراثي', icon:'📖', badge:'♪', unit:'مقطع' },
+        { name:'المقتطفات', icon:'✂️', badge:'★', unit:'مقتطف' },
+        { name:'الشعر المكتوب', icon:'✍️', badge:'✎', unit:'نص' }
       ];
-      let pageIndex = 0;
-      const pageTitle = document.getElementById('pageTitle');
-      const pageBody = document.getElementById('pageBody');
-      const pageCounter = document.getElementById('pageCounter');
-      const pagerCard = document.getElementById('pagerCard');
-      const goToPage = (idx) => {
-        pageIndex = Math.max(0, Math.min(pages.length - 1, idx));
-        pageTitle.textContent = pages[pageIndex].title;
-        pageBody.textContent = pages[pageIndex].body;
-        pageCounter.textContent = `${pageIndex + 1} / ${pages.length}`;
-      };
-      document.getElementById('prevBtn').addEventListener('click', () => { goToPage(pageIndex - 1); renderThumb(0, true); });
-      document.getElementById('nextBtn').addEventListener('click', () => { goToPage(pageIndex + 1); renderThumb(getMinOffset(), true); });
-      let pagerStartX = 0, pagerActive = false;
-      pagerCard.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        pagerActive = true; pagerStartX = e.clientX;
-      });
-      pagerCard.addEventListener('pointerup', (e) => {
-        if (!pagerActive) return;
-        pagerActive = false;
-        const dx = e.clientX - pagerStartX;
-        if (dx > 50) { goToPage(pageIndex + 1); renderThumb(getMinOffset(), true); }
-        else if (dx < -50) { goToPage(pageIndex - 1); renderThumb(0, true); }
-      });
-      window.addEventListener('resize', () => renderThumb(currentOffset, false));
-      goToPage(0); renderThumb(0, false);
-
-      const ARCHIVE_KEY = 'alkindi_archive_v1';
-      const defaultArchive = [
-        { id:'z1', type:'زوامل', title:'زامل ترحيبي — مجلس الكندي', meta:'زامل أفراح ومناسبات', body:'يا مرحباً أهلاً بمن شرف الدار\nفي محفلٍ تسمو به كل الأبيات', createdAt:1735000010 },
-        { id:'q1', type:'قصائد', title:'قصيدة الوفاء والبيان', meta:'قصيدة فصيحة', body:'يبقى البيانُ إذا تناءتْ أزمانُ\nويظلُّ في سفرِ القوافي عنوانُ', createdAt:1735000020 },
-        { id:'m1', type:'مراثي', title:'مرثية في رثاء عزيز', meta:'رثاء', body:'رحلتَ وبات الذكرُ في القلبِ نابضاً\nودمعُ الوفا يروي ثراكَ بلا حدّ', createdAt:1735000030 },
-        { id:'s1', type:'مقتطفات', title:'مقتطف في صون الكلمة', meta:'كتابة ونثر', body:'الكلمة التي تُكتب بصدقٍ لا تشيخ، والسطر المرتب يختصر ساعاتٍ من الشرح.', createdAt:1735000040 },
-        { id:'p1', type:'شعر مكتوب', title:'أبيات مختارة في الصبر', meta:'ديوان مكتوب', body:'إذا ضاقَ دربٌ فالمقاديرُ تفتحُ\nومن بعدِ عسرِ الليلِ فجرٌ يلوحُ', createdAt:1735000050 }
+      const DEFAULT_ITEMS = [
+        { id:'1', type:'المراثي', title:'مرثية في وفاة أحمد الزنجبيلة', meta:'أبو أسامة سليمان الكندي · شائع', body:'أبيات الرثاء والوفاء محفوظة هنا للقراءة والنسخ.', createdAt:1735000001 },
+        { id:'2', type:'الزوامل', title:'زامل ترحيبي — مجلس الكندي', meta:'زامل مناسبات', body:'يا مرحباً أهلاً بمن شرف الدار\nفي محفلٍ تسمو به كل الأبيات', createdAt:1735000002 },
+        { id:'3', type:'القصائد', title:'قصيدة البيان والوفاء', meta:'قصيدة فصيحة', body:'يبقى البيانُ إذا تناءتْ أزمانُ\nويظلُّ في سفرِ القوافي عنوانُ', createdAt:1735000003 },
+        { id:'4', type:'المقتطفات', title:'مقتطف في صون الكلمة', meta:'نثر مختار', body:'الكلمة التي تُكتب بصدقٍ لا تشيخ.', createdAt:1735000004 },
+        { id:'5', type:'الشعر المكتوب', title:'أبيات مختارة في الصبر', meta:'ديوان مكتوب', body:'إذا ضاقَ دربٌ فالمقاديرُ تفتحُ\nومن بعدِ عسرِ الليلِ فجرٌ يلوحُ', createdAt:1735000005 }
       ];
-      const loadArchive = () => {
+      const loadItems = () => {
         try {
-          const raw = localStorage.getItem(ARCHIVE_KEY);
-          if (!raw) return [...defaultArchive];
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [...DEFAULT_ITEMS];
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) && parsed.length ? parsed : [...defaultArchive];
-        } catch { return [...defaultArchive]; }
+          return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_ITEMS];
+        } catch { return [...DEFAULT_ITEMS]; }
       };
-      let archiveItems = loadArchive();
-      let remoteItems = [];
-      let activeArchiveType = 'الكل';
+      let items = loadItems();
+      let currentSection = 'الكل';
 
-      const archiveList = document.getElementById('archiveList');
-      const archiveSearch = document.getElementById('archiveSearch');
-      const archiveSort = document.getElementById('archiveSort');
-      const archiveChips = document.getElementById('archiveChips');
-      const archiveForm = document.getElementById('archiveForm');
-      const archiveToast = document.getElementById('archiveToast');
+      const homeView = document.getElementById('homeView');
+      const detailPanel = document.getElementById('detailPanel');
+      const panelTitle = document.getElementById('panelTitle');
+      const panelList = document.getElementById('panelList');
+      const panelToast = document.getElementById('panelToast');
+      const sectionsGrid = document.getElementById('sectionsGrid');
+      const featuredCarousel = document.getElementById('featuredCarousel');
+      const featuredDots = document.getElementById('featuredDots');
+      const globalSearch = document.getElementById('globalSearch');
+      const drawer = document.getElementById('drawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
 
-      const saveArchive = () => { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archiveItems)); } catch {} };
-      const notifyArchive = (msg) => {
-        archiveToast.textContent = msg;
-        clearTimeout(notifyArchive._t);
-        notifyArchive._t = setTimeout(() => { archiveToast.textContent = ''; }, 2600);
+      const esc = (s) => String(s ?? '')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const saveItems = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items.filter(i => !i.remote))); } catch {}
       };
-      const escArchive = (str) => String(str ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const toast = (msg) => {
+        panelToast.textContent = msg;
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { panelToast.textContent = ''; }, 2500);
+      };
 
-      const renderArchive = () => {
-        const q = archiveSearch.value.trim().toLowerCase();
-        let items = [...remoteItems, ...archiveItems].filter((item) => {
-          const typeMatch = activeArchiveType === 'الكل' || item.type === activeArchiveType;
-          const textMatch = !q ||
-            item.title.toLowerCase().includes(q) ||
-            (item.body || '').toLowerCase().includes(q) ||
-            item.type.toLowerCase().includes(q) ||
-            (item.meta || '').toLowerCase().includes(q);
-          return typeMatch && textMatch;
+      const renderFeatured = () => {
+        const latest = [...items].sort((a,b) => (b.createdAt||0)-(a.createdAt||0)).slice(0,4);
+        featuredCarousel.innerHTML = latest.map((it) => `
+          <article class="featured-card" data-type="${esc(it.type)}">
+            <span class="featured-tag">أحدث المواد · ${esc(it.type)}</span>
+            <div>
+              <h2 class="featured-title">${esc(it.title)}</h2>
+              <p class="featured-sub">${esc(it.meta || (it.body||'').slice(0,70))}</p>
+            </div>
+          </article>`).join('');
+        featuredDots.innerHTML = latest.map((_,i) =>
+          `<span class="dot ${i===0?'active':''}"></span>`).join('');
+      };
+
+      const renderSections = () => {
+        sectionsGrid.innerHTML = SECTIONS.map((sec) => {
+          const count = items.filter((it) => it.type === sec.name).length;
+          return `
+            <div class="section-tile" data-section="${esc(sec.name)}">
+              <div class="tile-icon-box"><span>${sec.icon}</span>
+                <span class="tile-badge">${sec.badge}</span></div>
+              <div><h3 class="tile-name">${esc(sec.name)}</h3>
+                <p class="tile-count">${count} ${sec.unit}</p></div>
+            </div>`;
+        }).join('');
+      };
+
+      const openSection = (sectionName, query = '') => {
+        currentSection = sectionName;
+        const q = query.trim().toLowerCase();
+        const filtered = items.filter((it) => {
+          const secOk = sectionName === 'الكل' || it.type === sectionName;
+          const qOk = !q || it.title.toLowerCase().includes(q) ||
+            (it.body||'').toLowerCase().includes(q) ||
+            (it.meta||'').toLowerCase().includes(q);
+          return secOk && qOk;
         });
-        if (archiveSort.value === 'newest') {
-          items = [...items].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        }
-        if (!items.length) {
-          archiveList.innerHTML = '<div class="archive-item"><p class="archive-body" style="margin:0;color:var(--muted);">لا توجد مواد مطابقة للتصنيف أو البحث.</p></div>';
-          return;
-        }
-        archiveList.innerHTML = items.map((item) => `
-          <article class="archive-item" data-id="${escArchive(item.id)}">
-            <div class="archive-meta">
-              <span class="archive-badge">${escArchive(item.type)}</span>
-              <span>${escArchive(item.meta || '')}</span>
+        panelTitle.textContent = q ? `نتائج البحث: "${query}"` : sectionName;
+        if (sectionName !== 'الكل') document.getElementById('itemType').value = sectionName;
+        panelList.innerHTML = filtered.length ? filtered.map((it) => `
+          <article class="item-card" data-id="${esc(it.id)}">
+            <div class="item-meta"><span>${esc(it.type)}</span><span>${esc(it.meta||'')}</span></div>
+            <h3 class="item-title">${esc(it.title)}</h3>
+            ${it.body ? `<p class="item-body">${esc(it.body)}</p>` : ''}
+            ${it.audioUrl ? `<audio controls preload="none" src="${esc(it.audioUrl)}"></audio>` : ''}
+            <div class="item-actions">
+              ${it.body ? '<button class="btn copy-item" type="button">نسخ</button>' : ''}
+              ${it.remote ? '' : '<button class="btn del-item" type="button">حذف</button>'}
             </div>
-            <h3 class="archive-title">${escArchive(item.title)}</h3>
-            ${item.body ? `<p class="archive-body">${escArchive(item.body)}</p>` : ''}
-            ${item.audioUrl ? `<audio controls preload="none" src="${escArchive(item.audioUrl)}"></audio>` : ''}
-            <div class="archive-actions">
-              ${item.body ? '<button class="btn copy-archive-btn" type="button">نسخ النص</button>' : ''}
-              ${item.remote ? '' : '<button class="btn del-archive-btn" type="button">حذف</button>'}
-            </div>
-          </article>
-        `).join('');
+          </article>`).join('')
+          : '<div class="item-card"><p class="item-body" style="margin:0;color:var(--muted);">لا توجد مواد في هذا القسم بعد.</p></div>';
+        homeView.style.display = 'none';
+        detailPanel.classList.add('active');
       };
 
-      archiveChips.addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip');
-        if (!chip) return;
-        activeArchiveType = chip.dataset.type;
-        archiveChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
-        renderArchive();
-      });
-      archiveSearch.addEventListener('input', renderArchive);
-      archiveSort.addEventListener('change', renderArchive);
+      const goHome = () => {
+        detailPanel.classList.remove('active');
+        homeView.style.display = 'block';
+        renderFeatured(); renderSections();
+      };
 
-      archiveList.addEventListener('click', async (e) => {
-        const card = e.target.closest('.archive-item');
+      sectionsGrid.addEventListener('click', (e) => {
+        const tile = e.target.closest('.section-tile');
+        if (tile) openSection(tile.dataset.section);
+      });
+      featuredCarousel.addEventListener('click', (e) => {
+        const card = e.target.closest('.featured-card');
+        if (card) openSection(card.dataset.type);
+      });
+      featuredCarousel.addEventListener('scroll', () => {
+        const cardW = featuredCarousel.clientWidth * 0.92 + 12;
+        const idx = Math.round(Math.abs(featuredCarousel.scrollLeft) / cardW);
+        featuredDots.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+      });
+      globalSearch.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val.trim()) openSection('الكل', val);
+        else if (detailPanel.classList.contains('active')) openSection(currentSection);
+      });
+      document.getElementById('backHomeBtn').addEventListener('click', () => { globalSearch.value=''; goHome(); });
+      document.getElementById('homeBtn').addEventListener('click', () => { globalSearch.value=''; goHome(); });
+
+      panelList.addEventListener('click', async (e) => {
+        const card = e.target.closest('.item-card');
         if (!card) return;
-        const item = [...remoteItems, ...archiveItems].find((x) => x.id === card.dataset.id);
-        if (!item) return;
-        if (e.target.closest('.copy-archive-btn')) {
-          try {
-            await navigator.clipboard.writeText(`[${item.type}] ${item.title}\n\n${item.body}`);
-            notifyArchive('تم نسخ النص.');
-          } catch { notifyArchive('تعذّر النسخ التلقائي؛ يمكنك تحديد النص يدوياً.'); }
-        } else if (e.target.closest('.del-archive-btn')) {
-          archiveItems = archiveItems.filter((x) => x.id !== item.id);
-          saveArchive(); renderArchive(); notifyArchive('تم حذف المادة.');
+        const target = items.find((x) => x.id === card.dataset.id);
+        if (!target) return;
+        if (e.target.closest('.copy-item')) {
+          try { await navigator.clipboard.writeText(`${target.title}\n\n${target.body}`); toast('تم نسخ النص.'); }
+          catch { toast('تعذّر النسخ التلقائي.'); }
+        } else if (e.target.closest('.del-item')) {
+          items = items.filter((x) => x.id !== target.id);
+          saveItems(); openSection(currentSection, globalSearch.value); toast('تم حذف المادة.');
         }
       });
 
-      archiveForm.addEventListener('submit', (e) => {
+      document.getElementById('addItemForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const title = document.getElementById('archiveTitle').value.trim();
-        const body = document.getElementById('archiveBody').value.trim();
+        const title = document.getElementById('itemTitle').value.trim();
+        const type = document.getElementById('itemType').value;
+        const meta = document.getElementById('itemMeta').value.trim();
+        const body = document.getElementById('itemBody').value.trim();
         if (!title || !body) return;
-        archiveItems.unshift({
-          id: `a_${Date.now()}`,
-          type: document.getElementById('archiveType').value,
-          title,
-          meta: document.getElementById('archiveMeterOrNote').value.trim(),
-          body,
-          createdAt: Math.floor(Date.now() / 1000)
-        });
-        saveArchive(); renderArchive(); archiveForm.reset();
-        notifyArchive('تم حفظ المادة بنجاح.');
+        items.unshift({ id:String(Date.now()), type, title, meta, body,
+          createdAt: Math.floor(Date.now()/1000) });
+        saveItems(); e.target.reset(); openSection(type); toast('تم حفظ المادة.');
       });
 
-      document.getElementById('archiveExportBtn').addEventListener('click', async () => {
+      const exportJson = async () => {
         try {
-          await navigator.clipboard.writeText(JSON.stringify(archiveItems, null, 2));
-          notifyArchive('تم نسخ JSON لجميع المواد للاحتفاظ بها قبل التحديث.');
-        } catch { notifyArchive('تعذّر نسخ JSON تلقائياً.'); }
-      });
-      document.getElementById('archiveResetBtn').addEventListener('click', () => {
-        archiveItems = [...defaultArchive];
-        saveArchive(); renderArchive();
-        notifyArchive('تمت استعادة المواد الافتراضية.');
+          await navigator.clipboard.writeText(JSON.stringify(items.filter(i=>!i.remote), null, 2));
+          toast('تم نسخ JSON للاحتفاظ بموادك قبل التحديث.');
+        } catch { toast('تعذّر النسخ التلقائي.'); }
+      };
+      document.getElementById('exportBtn').addEventListener('click', exportJson);
+      document.getElementById('drawerExportBtn').addEventListener('click', () => {
+        closeDrawer(); openSection('الكل'); exportJson();
       });
 
-      renderArchive();
+      const openDrawer = () => { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); };
+      const closeDrawer = () => { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); };
+      document.getElementById('menuBtn').addEventListener('click', openDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      drawer.querySelectorAll('[data-open]').forEach((btn) => {
+        btn.addEventListener('click', () => { closeDrawer(); openSection(btn.dataset.open); });
+      });
+
+      renderFeatured(); renderSections();
 
       (async () => {
         const base = 'https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/';
-        const typeMap = { zawamil:'زوامل', qasaid:'قصائد', marathi:'مراثي', clips:'مقتطفات' };
+        const typeMap = { zawamil:'الزوامل', qasaid:'القصائد', marathi:'المراثي', clips:'المقتطفات' };
+        const writtenMap = { 'زوامل':'الزوامل','قصائد':'القصائد','مراثي':'المراثي',
+          'مقتطفات':'المقتطفات','شعر مكتوب':'الشعر المكتوب' };
+        const remote = [];
         try {
           const d = await (await fetch(base + 'tracks.json?t=' + Date.now())).json();
-          remoteItems.push(...(d.tracks || []).map(t => ({
-            id: 'audio_' + t.id, type: typeMap[t.category] || 'زوامل',
-            title: t.title, meta: t.poet || '', body: '',
-            audioUrl: t.audioUrl, remote: true, createdAt: 0
+          remote.push(...(d.tracks || []).map(t => ({
+            id: 'audio_' + t.id,
+            type: typeMap[t.category] || 'الزوامل',
+            title: String(t.title).replace('حضرموت', 'المسك والياقوت'),
+            meta: t.poet || '', body: '', audioUrl: t.audioUrl,
+            remote: true, createdAt: 0
           })));
         } catch {}
         try {
           const d = await (await fetch(base + 'written.json?t=' + Date.now())).json();
-          remoteItems.push(...(d.items || []).map((i, n) => ({
-            id: 'written_' + n, type: i.category || 'شعر مكتوب',
+          remote.push(...(d.items || []).map((i, n) => ({
+            id: 'written_' + n,
+            type: writtenMap[i.category] || i.category || 'الشعر المكتوب',
             title: i.title, meta: i.note || '', body: i.body || '',
             remote: true, createdAt: 0
           })));
         } catch {}
-        renderArchive();
+        items = [...remote, ...items];
+        if (detailPanel.classList.contains('active')) openSection(currentSection, globalSearch.value);
+        else { renderFeatured(); renderSections(); }
       })();
     })();
   </script>
