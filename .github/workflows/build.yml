@@ -32,75 +32,12 @@ jobs:
       - name: Prepare Cordova app with Navy Splash (#132033)
         run: |
           set -e
-          ICON_SRC=""
-          for candidate in \
-            "app/src/main/res/drawable/icon.jpg" \
-            "app/src/main/res/drawable/icon.png" \
-            "src/main/res/drawable/icon.jpg" \
-            "src/main/res/drawable/icon.png" \
-            "icon.jpg" \
-            "icon.png"
-          do
-            if [ -f "$candidate" ]; then
-              ICON_SRC="$candidate"
-              break
-            fi
-          done
-
-          if [ -n "$ICON_SRC" ]; then
-            cp "$ICON_SRC" /tmp/source_icon
-          fi
-
           rm -rf app
           npx cordova create app com.alkindi.zawamil "زوامل أبي أسامة سليمان الكندي"
 
           if [ -f "index.html" ]; then
             cp index.html app/www/index.html
           fi
-
-          python3 - << 'PY'
-          import os
-          from PIL import Image
-
-          navy = (19, 32, 51, 255)
-          src_path = "/tmp/source_icon"
-
-          os.makedirs("app/res/screen/android", exist_ok=True)
-          os.makedirs("app/res/icon/android", exist_ok=True)
-
-          if os.path.exists(src_path):
-              base = Image.open(src_path).convert("RGBA")
-
-              icon_sizes = {
-                  "mdpi": 48,
-                  "hdpi": 72,
-                  "xhdpi": 96,
-                  "xxhdpi": 144,
-                  "xxxhdpi": 192,
-              }
-              for density, size in icon_sizes.items():
-                  resized = base.resize((size, size), Image.Resampling.LANCZOS)
-                  resized.save(os.path.join("app/res/icon/android", f"ic_launcher_{density}.png"))
-
-              splash = Image.new("RGBA", (1080, 1920), navy)
-              logo = base.copy()
-              logo.thumbnail((620, 620), Image.Resampling.LANCZOS)
-              x = (splash.width - logo.width) // 2
-              y = (splash.height - logo.height) // 2
-              splash.paste(logo, (x, y), logo)
-              splash.convert("RGB").save("app/res/screen/android/splash.png")
-
-              splash_icon = Image.new("RGBA", (512, 512), navy)
-              logo_small = base.copy()
-              logo_small.thumbnail((340, 340), Image.Resampling.LANCZOS)
-              sx = (512 - logo_small.width) // 2
-              sy = (512 - logo_small.height) // 2
-              splash_icon.paste(logo_small, (sx, sy), logo_small)
-              splash_icon.convert("RGB").save("app/res/screen/android/splash_icon.png")
-          else:
-              Image.new("RGB", (1080, 1920), (19, 32, 51)).save("app/res/screen/android/splash.png")
-              Image.new("RGB", (512, 512), (19, 32, 51)).save("app/res/screen/android/splash_icon.png")
-          PY
 
           cat << 'XML' > app/config.xml
           <?xml version='1.0' encoding='utf-8'?>
@@ -109,12 +46,9 @@ jobs:
               <description>تطبيق القصائد والزوامل</description>
               <content src="index.html" />
               <access origin="*" />
-              <preference name="DisallowOverscroll" value="true" />
               <preference name="BackgroundColor" value="0xFF132033" />
               <preference name="SplashScreenBackgroundColor" value="0xFF132033" />
               <preference name="AndroidWindowSplashScreenBackground" value="#132033" />
-              <preference name="SplashMaintainAspectRatio" value="true" />
-              <preference name="ShowSplashScreenSpinner" value="false" />
           </widget>
           XML
 
@@ -122,24 +56,7 @@ jobs:
           npx cordova platform add android
 
           ANDROID_MAIN="platforms/android/app/src/main"
-          mkdir -p "$ANDROID_MAIN/res/drawable" "$ANDROID_MAIN/res/values" "$ANDROID_MAIN/res/values-v31"
-
-          cp ../app/res/screen/android/splash.png "$ANDROID_MAIN/res/drawable/splash_navy.png"
-          cp ../app/res/screen/android/splash_icon.png "$ANDROID_MAIN/res/drawable/splash_icon.png"
-
-          cat << 'XML' > "$ANDROID_MAIN/res/drawable/splash_navy_logo.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item>
-                  <color android:color="#132033" />
-              </item>
-              <item android:gravity="center">
-                  <bitmap
-                      android:gravity="center"
-                      android:src="@drawable/splash_icon" />
-              </item>
-          </layer-list>
-          XML
+          mkdir -p "$ANDROID_MAIN/res/values" "$ANDROID_MAIN/res/values-v31"
 
           cat << 'XML' > "$ANDROID_MAIN/res/values/styles.xml"
           <?xml version="1.0" encoding="utf-8"?>
@@ -149,47 +66,22 @@ jobs:
                   <item name="android:statusBarColor">#132033</item>
                   <item name="android:navigationBarColor">#132033</item>
               </style>
-              <style name="AppTheme.Launcher" parent="AppTheme">
-                  <item name="android:windowBackground">@drawable/splash_navy_logo</item>
-              </style>
           </resources>
           XML
 
           cat << 'XML' > "$ANDROID_MAIN/res/values-v31/themes.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <style name="AppTheme.Launcher" parent="AppTheme">
+              <style name="Theme.App.Starting" parent="@android:style/Theme.DeviceDefault.NoActionBar">
                   <item name="android:windowSplashScreenBackground">#132033</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">#132033</item>
                   <item name="android:postSplashScreenTheme">@style/AppTheme</item>
               </style>
           </resources>
           XML
 
-          python3 - << 'PY'
-          path = "platforms/android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              content = f.read()
-
-          content = content.replace(
-              'android:theme="@style/AppTheme"',
-              'android:theme="@style/AppTheme.Launcher"'
-          )
-          if 'android:theme=' not in content:
-              content = content.replace(
-                  '<activity ',
-                  '<activity android:theme="@style/AppTheme.Launcher" ',
-                  1
-              )
-
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(content)
-          PY
-
       - name: Build Android APK
         working-directory: app
-        run: npx cordova build android --debug
+        run: npx cordova build android --debug -- --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
