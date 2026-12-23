@@ -31,7 +31,7 @@ jobs:
         run: |
           set -e
           rm -rf app
-          npx cordova create app com.alkindi.zawamil "زوامل أبي أسامة سليمان الكندي"
+          npx cordova create app com.alkindi.zawamil "Zawamil Alkindi"
 
           if [ -f "index.html" ]; then
             cp index.html app/www/index.html
@@ -40,7 +40,7 @@ jobs:
           cat << 'XML' > app/config.xml
           <?xml version='1.0' encoding='utf-8'?>
           <widget id="com.alkindi.zawamil" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
-              <name>زوامل أبي أسامة سليمان الكندي</name>
+              <name>Zawamil Alkindi</name>
               <description>تطبيق القصائد والزوامل</description>
               <content src="index.html" />
               <access origin="*" />
@@ -52,8 +52,16 @@ jobs:
           npx cordova platform add android@13
 
       - name: Build Android APK
-        working-directory: app
-        run: npx cordova build android --debug -- --stacktrace
+        run: |
+          set -e
+          pwd
+          ls -la
+          cd app
+          npx cordova build android --debug -- --stacktrace | tee /tmp/gradle.log || {
+            echo "=== LAST GRADLE ERRORS ==="
+            grep -nE "FAILURE:|Execution failed|Caused by:|error:|AAPT:|What went wrong" /tmp/gradle.log | tail -n 40 || tail -n 40 /tmp/gradle.log
+            exit 1
+          }
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
