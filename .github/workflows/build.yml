@@ -39,6 +39,8 @@ jobs:
           if [ -f "$WORKSPACE_DIR/index.html" ]; then
             cp "$WORKSPACE_DIR/index.html" "$WORKSPACE_DIR/app/www/index.html"
           fi
+          cp "$WORKSPACE_DIR/app/app/src/main/res/drawable/icon.jpg" "$WORKSPACE_DIR/app/icon.jpg"
+cp "$WORKSPACE_DIR/app/app/src/main/res/drawable/icon.jpg" "$WORKSPACE_DIR/app/www/icon.jpg"
 
           cat << 'XML' > "$WORKSPACE_DIR/app/config.xml"
           <?xml version='1.0' encoding='utf-8'?>
@@ -46,6 +48,7 @@ jobs:
               <name>سليمان الكندي</name>
               <description>تطبيق القصائد والزوامل</description>
               <content src="index.html" />
+<icon src="icon.jpg" />
               <access origin="*" />
               <preference name="BackgroundColor" value="#132033" />
           </widget>
