@@ -64,7 +64,6 @@
       color: var(--muted);
     }
 
-    /* مسار السحب والحبة */
     .swipe-label {
       display: flex;
       justify-content: space-between;
@@ -130,7 +129,6 @@
       min-height: 22px;
     }
 
-    /* منطقة المحتوى القابلة للتقليب */
     .pager-card {
       min-height: 210px;
       display: flex;
@@ -176,7 +174,6 @@
       transform: scale(0.98);
     }
 
-    /* بطاقة عن المطور */
     .dev-intro {
       margin: 0 0 14px;
       color: var(--muted);
@@ -257,7 +254,6 @@
 
   <script>
     (() => {
-      // 1) منطق الحبة: السحب من اليسار إلى اليمين (dx > 0) يحرك الحبة جهة اليسار (offset سالب)
       const track = document.getElementById('swipeTrack');
       const thumb = document.getElementById('swipeThumb');
       const percentEl = document.getElementById('swipePercent');
@@ -324,7 +320,6 @@
       thumb.addEventListener('pointerup', endThumbDrag);
       thumb.addEventListener('pointercancel', endThumbDrag);
 
-      // 2) تقليب الصفحات المتوافق مع نفس الاتجاه
       const pages = [
         { title: 'القصيدة الأولى', body: 'مطلع الزامل الأول — اسحب من اليسار إلى اليمين للانتقال إلى الصفحة التالية.' },
         { title: 'القصيدة الثانية', body: 'مطلع الزامل الثاني — تم ضبط الاتجاه ليتوافق مع حركة الحبة جهة اليسار.' },
