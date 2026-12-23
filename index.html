@@ -1577,5 +1577,17 @@
     syncRemoteTracks(false);
     if (tracks.length) prefetchAllTracksOffline(tracks);
   </script>
+  <script>
+document.querySelectorAll('img').forEach(function(i){ i.src='icon.jpg'; });
+['.logo','.avatar','.drawer-header','.splash-logo','#splash img'].forEach(function(s){
+  var e=document.querySelector(s);
+  if(e && e.tagName!=='IMG' && !e.querySelector('img')){
+    var im=document.createElement('img');
+    im.src='icon.jpg';
+    im.style.cssText='width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px';
+    e.prepend(im);
+  }
+});
+  </script>
 </body>
 </html>
