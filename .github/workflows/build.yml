@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -47,7 +47,7 @@ jobs:
               <description>تطبيق القصائد والزوامل</description>
               <content src="index.html" />
               <access origin="*" />
-              <preference name="BackgroundColor" value="0xFF132033" />
+              <preference name="BackgroundColor" value="#132033" />
           </widget>
           XML
 
