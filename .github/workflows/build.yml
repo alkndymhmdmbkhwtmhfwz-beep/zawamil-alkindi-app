@@ -43,7 +43,7 @@ jobs:
           cat << 'XML' > "$WORKSPACE_DIR/app/config.xml"
           <?xml version='1.0' encoding='utf-8'?>
           <widget id="com.alkindi.zawamil" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android">
-              <name>Zawamil Alkindi</name>
+              <name>سليمان الكندي</name>
               <description>تطبيق القصائد والزوامل</description>
               <content src="index.html" />
               <access origin="*" />
