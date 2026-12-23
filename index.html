@@ -23,9 +23,9 @@
       --fav: #e11d48;
       --app-bg-image: none;
       --bg-overlay: linear-gradient(180deg, rgba(246, 242, 235, 0.86) 0%, rgba(246, 242, 235, 0.94) 100%);
-      --gold-bubble-fill: radial-gradient(circle at 30% 28%, rgba(255, 248, 220, 0.72), rgba(201, 162, 77, 0.34) 58%, rgba(201, 162, 77, 0.08) 100%);
-      --gold-bubble-ring: rgba(201, 162, 77, 0.55);
-      --gold-bubble-glow: rgba(201, 162, 77, 0.25);
+      --gold-bubble-fill: radial-gradient(circle at 35% 30%, #fff3c4 0%, #d4af37 68%, #b88a1e 100%);
+      --gold-bubble-ring: rgba(212, 175, 55, 0.85);
+      --gold-bubble-glow: rgba(201, 162, 77, 0.35);
     }
     * { box-sizing: border-box; }
     body {
@@ -48,7 +48,7 @@
         var(--app-bg-image) center / cover no-repeat;
     }
 
-    /* فقاعات ذهبية صغيرة ومزخرفة فوق الأقسام */
+    /* فقاعات ذهبية صغيرة جداً فوق الأقسام */
     .app-bubbles {
       position: fixed;
       inset: 0;
@@ -61,48 +61,30 @@
       border-radius: 50%;
       background: var(--gold-bubble-fill);
       border: 1px solid var(--gold-bubble-ring);
-      box-shadow:
-        0 0 12px var(--gold-bubble-glow),
-        inset 0 0 0 2px rgba(255, 255, 255, 0.14);
-      animation: goldOrnamentDrift 10s ease-in-out infinite;
+      box-shadow: 0 0 8px var(--gold-bubble-glow);
+      animation: goldTinyDrift 9s ease-in-out infinite;
     }
-    .app-bubble::before {
-      content: "✦";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 0.52em;
-      color: var(--gold-bright);
-      text-shadow: 0 0 6px rgba(201, 162, 77, 0.65);
-      opacity: 0.85;
-    }
-    .app-bubble::after {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 50%;
-      border: 1px dashed rgba(246, 223, 157, 0.52);
-    }
-    .app-bubble.ab1 { width: 34px; height: 34px; top: 12%; right: 6%; animation-delay: 0s; }
-    .app-bubble.ab2 { width: 24px; height: 24px; top: 22%; left: 9%; animation-delay: -1.8s; }
-    .app-bubble.ab3 { width: 40px; height: 40px; top: 38%; right: 4%; animation-delay: -3.4s; }
-    .app-bubble.ab4 { width: 22px; height: 22px; top: 52%; left: 5%; animation-delay: -5.1s; }
-    .app-bubble.ab5 { width: 36px; height: 36px; top: 66%; right: 11%; animation-delay: -6.7s; }
-    .app-bubble.ab6 { width: 28px; height: 28px; bottom: 26%; left: 14%; animation-delay: -2.7s; }
-    .app-bubble.ab7 { width: 20px; height: 20px; top: 17%; left: 38%; animation-delay: -4.2s; }
-    .app-bubble.ab8 { width: 30px; height: 30px; top: 76%; left: 32%; animation-delay: -7.9s; }
-    .app-bubble.ab9 { width: 26px; height: 26px; top: 47%; left: 48%; animation-delay: -1.1s; }
-    .app-bubble.ab10 { width: 32px; height: 32px; bottom: 35%; right: 28%; animation-delay: -6.1s; }
+    .app-bubble.ab1 { width: 13px; height: 13px; top: 13%; right: 6%; animation-delay: 0s; }
+    .app-bubble.ab2 { width: 10px; height: 10px; top: 23%; left: 9%; animation-delay: -1.6s; }
+    .app-bubble.ab3 { width: 16px; height: 16px; top: 38%; right: 5%; animation-delay: -3.2s; }
+    .app-bubble.ab4 { width: 11px; height: 11px; top: 51%; left: 6%; animation-delay: -4.8s; }
+    .app-bubble.ab5 { width: 14px; height: 14px; top: 65%; right: 11%; animation-delay: -6.4s; }
+    .app-bubble.ab6 { width: 12px; height: 12px; bottom: 27%; left: 14%; animation-delay: -2.4s; }
+    .app-bubble.ab7 { width: 10px; height: 10px; top: 18%; left: 38%; animation-delay: -4.1s; }
+    .app-bubble.ab8 { width: 15px; height: 15px; top: 75%; left: 31%; animation-delay: -7.5s; }
+    .app-bubble.ab9 { width: 11px; height: 11px; top: 47%; left: 49%; animation-delay: -1.1s; }
+    .app-bubble.ab10 { width: 13px; height: 13px; bottom: 35%; right: 28%; animation-delay: -5.9s; }
+    .app-bubble.ab11 { width: 10px; height: 10px; top: 31%; right: 26%; animation-delay: -3.8s; }
+    .app-bubble.ab12 { width: 12px; height: 12px; bottom: 21%; right: 44%; animation-delay: -6.9s; }
 
-    @keyframes goldOrnamentDrift {
+    @keyframes goldTinyDrift {
       0%, 100% {
-        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96);
-        opacity: 0.68;
+        transform: translate3d(0, 0, 0) scale(0.92);
+        opacity: 0.72;
       }
       50% {
-        transform: translate3d(0, -12px, 0) rotate(22deg) scale(1.08);
-        opacity: 0.98;
+        transform: translate3d(0, -10px, 0) scale(1.12);
+        opacity: 1;
       }
     }
 
@@ -489,9 +471,9 @@
     body.dark-mode {
       --cream: #0e1726; --card: #162235; --text: #f1f5f9; --muted: #9fb0c7; --border: #273852;
       --bg-overlay: linear-gradient(180deg, rgba(14, 23, 38, 0.84) 0%, rgba(14, 23, 38, 0.94) 100%);
-      --gold-bubble-fill: radial-gradient(circle at 30% 28%, rgba(255, 244, 198, 0.42), rgba(201, 162, 77, 0.24) 60%, rgba(201, 162, 77, 0.05) 100%);
-      --gold-bubble-ring: rgba(246, 223, 157, 0.48);
-      --gold-bubble-glow: rgba(201, 162, 77, 0.2);
+      --gold-bubble-fill: radial-gradient(circle at 35% 30%, #fff4c2 0%, #d4af37 70%, #9f7516 100%);
+      --gold-bubble-ring: rgba(246, 223, 157, 0.85);
+      --gold-bubble-glow: rgba(212, 175, 55, 0.35);
     }
     body.dark-mode .topbar { background: rgba(14, 23, 38, 0.92); }
     body.dark-mode .drawer, body.dark-mode .dock-player { background: var(--cream); }
@@ -515,6 +497,8 @@
     <span class="app-bubble ab8"></span>
     <span class="app-bubble ab9"></span>
     <span class="app-bubble ab10"></span>
+    <span class="app-bubble ab11"></span>
+    <span class="app-bubble ab12"></span>
   </div>
 
   <div class="splash-screen style-bubbles" id="splashScreen" aria-hidden="true">
@@ -691,7 +675,7 @@
         <div class="side-floats left" aria-hidden="true"><span class="side-float-icon">♪</span><span class="side-float-icon">✦</span></div>
       </div>
       <h2 style="margin:0;font-size:1.05rem;">زوامل أبي أسامة سليمان الكندي</h2>
-      <div style="font-size:0.84rem;opacity:0.92;margin-top:4px;">للزوامل والقصائد والمراثي</div>
+      <div style="font-size:0.84rem;opacity:0.92;margin-top:4px;">زوامل وقصائد ومراثي</div>
     </div>
     <div class="drawer-list">
       <div class="drawer-item" data-action="bio"><span>نبذة تعريفية عن الشاعر</span><span>‹</span></div>
@@ -720,7 +704,7 @@
   <script>
     const CONFIG = {
       appName: "زوامل أبي أسامة سليمان الكندي",
-      appSubtitle: "للزوامل والقصائد والمراثي",
+      appSubtitle: "زوامل وقصائد ومراثي",
       versionText: "الإصدار 1.0",
       splashStyle: "bubbles",
       splashDurationMs: 2200,
@@ -728,7 +712,9 @@
       remoteTracksUrl: "https://raw.githubusercontent.com/alkndymhmdmbkhwtmhfwz-beep/zawamil-media/main/tracks.json",
       bioHtml: `
         <p><b>التعريف بالشاعر سليمان عبده أحمد نصار الكندي</b></p>
-        <p>ولد الشاعر: أبو أسامة سليمان عبده أحمد نصار الكندي في عام 1998م أو 1999م، في بلاد وصاب العالي، محافظة ذمار، مخلاف جعر، بني كندة، قرية بني مسيغ.</p>
+        <p>ولد الشاعر أبو أسامة سليمان عبده أحمد نصار الكندي في عام 1998م أو 1999م، ونشأ وتربى بين أهله في أسرة متواضعة بسيطة، وذلك في بلاد وصاب العالي، محافظة ذمار، مخلاف جعر، بني كندة، قرية بني مسيغ.</p>
+        <p>درس في مدرسة وصاب بن سهل الحميري الأساسيات من الصف الأول إلى الصف السادس، ثم انتقل في المرحلة الإعدادية إلى مدرسة 26 سبتمبر، فدرس فيها ما يسره الله، ثم التحق بدور القرآن فحفظ القرآن الكريم، وحفظ عمدة الأحكام، وحفظ جزءاً من رياض الصالحين، ثم درس في علوم شتى وتخصص في علم الأدب.</p>
+        <p>بدأ الشعر من طفولته، وله العديد من القصائد، منها ما نُشر، ومنها ما لم يُنشر بسبب الأوضاع الراهنة في البلاد.</p>
       `,
       accountsHtml: `
         <p>القناة الرسمية على يوتيوب:<br><a href="https://youtube.com/@fghk4444?si=GDJdVtpSsPbNjUBf" target="_blank" rel="noopener">youtube.com/@fghk4444</a></p>
@@ -736,7 +722,7 @@
       `,
       contactHtml: 'لطلب الزوامل والقصائد والتواصل:<br><b>772973701</b><br><a href="tel:772973701">اتصال مباشر</a>',
       aboutAppHtml: "مكتبة صوتية ونصية تدعم التحديث السحابي",
-      aboutDevHtml: `<p><b>أبو العُمـــــــران الكندي</b></p><p>للتواصل: <b>776614023</b></p>`
+      aboutDevHtml: `<p><b>أبو العُمـــــــران الكندي</b></p><p>مصمم مقاطع صوتية مقاطع فيديو كتابة بحوث وتنسيقها انشاء برامج</p><p>للتواصل: <b>776614023</b></p>`
     };
 
     const CURRENT_VERSION = 1;
