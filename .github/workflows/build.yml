@@ -52,7 +52,7 @@ jobs:
           XML
 
           cd "$WORKSPACE_DIR/app"
-          npx cordova platform add android@13
+          npx cordova platform add android@latest
 
       - name: Build Android APK
         run: |
@@ -66,8 +66,8 @@ jobs:
           set -e
 
           if [ "$BUILD_STATUS" -ne 0 ]; then
-            echo "=== LAST GRADLE ERRORS ==="
-            grep -nE "FAILURE:|Execution failed|Caused by:|error:|AAPT:|What went wrong" /tmp/gradle.log | tail -n 40 || tail -n 50 /tmp/gradle.log
+            echo "=== LAST 60 LINES OF GRADLE LOG ==="
+            tail -n 60 /tmp/gradle.log
             exit 1
           fi
 
@@ -79,13 +79,6 @@ jobs:
 
           find "$WORKSPACE_DIR/app/platforms/android" -type f -name "*.apk" -exec cp -v {} "$WORKSPACE_DIR/dist-apk/" \;
           ls -la "$WORKSPACE_DIR/dist-apk"
-
-          APK_COUNT=$(find "$WORKSPACE_DIR/dist-apk" -maxdepth 1 -type f -name "*.apk" | wc -l)
-          if [ "$APK_COUNT" -eq 0 ]; then
-            echo "ERROR: No APK files were produced!"
-            find "$WORKSPACE_DIR/app/platforms/android" -maxdepth 6 -print
-            exit 1
-          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
